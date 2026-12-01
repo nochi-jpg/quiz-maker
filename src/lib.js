@@ -181,7 +181,7 @@ async function gotoSets(mode, page) {
     grid.appendChild(h('div', { class: 'card', onclick: () => { playSE('S:pon'); mode === 'make' ? openSet(st) : playSetup(st); } },
       h('div', { class: 'card-t', 'data-fit': '25,16' }, st.title || T('むだい', 'むだい')),
       h('div', { class: 'card-a' }, T('作：', 'さく：') + (st.author || T('（なし）', '（なし）'))),
-      h('div', { class: 'tags' }, st.recv ? h('span', { class: 'tag recv' }, T('もらった', 'もらった')) : null,
+      h('div', { class: 'tags' }, st.sample ? h('span', { class: 'tag smp' }, T('サンプル', 'サンプル')) : st.recv ? h('span', { class: 'tag recv' }, T('もらった', 'もらった')) : null,
         h('span', { class: 'tag' }, st.qs.length + T('問', 'もん')), h('span', { class: 'tag' }, fmtDate(st.updated))),
       h('div', { class: 'card-btns' },
         btn('play', T('あそぶ', 'あそぶ'), e => { e.stopPropagation(); playSetup(st); }, 'sm pri'),
@@ -189,7 +189,7 @@ async function gotoSets(mode, page) {
           : btn('trophy', T('ランキング', 'ランキング'), e => { e.stopPropagation(); showRanking(st); }, 'sm'),
         mode === 'make' ? btn('trash', T('消す', 'けす'), async e => {
           e.stopPropagation();
-          if (await okAsk(T('セット「' + (st.title || 'むだい') + '」を消しますか？', 'セット「' + (st.title || 'むだい') + '」を けしますか？'), T('ライブラリの問題は消えません', 'ライブラリの もんだいは きえません'))) { await dbDel('sets', st.id); gotoSets(mode); }
+          if (await okAsk(T('セット「' + (st.title || 'むだい') + '」を消しますか？', 'セット「' + (st.title || 'むだい') + '」を けしますか？'), T('ライブラリの問題は消えません', 'ライブラリの もんだいは きえません'))) { await markSampleDeleted(st); await dbDel('sets', st.id); gotoSets(mode); }
         }, 'sm dng') : null)));
   });
   if (!sets.length && mode === 'play') grid.appendChild(h('div', { class: 'empty-msg' }, T('まだセットがありません。「つくる」でセットを作るか、もらったクイズを読みこんでください。', 'まだ セットが ありません。「つくる」で セットを つくるか、もらった クイズを よみこんで ください。')));

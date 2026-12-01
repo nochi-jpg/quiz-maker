@@ -43,8 +43,8 @@ window.__seed = async () => {
   let t = Date.now();
   for (const q of L) { q.updated = q.created = t++; await dbPut('q', cleanQ(q)); }
   await addTags(['クイズ大会', 'しゅくだい', 'とても長いタグのなまえ']);
-  const set = { id: 'set1', title: '2学期のまとめクイズ大会（ぜんぶの形式）', author: 'K.nom', qs: L.map(q => Object.assign(cleanQ(q), { src: q.id })), created: t, updated: t, recv: false };
+  const set = { id: 'set1', title: '2学期のまとめクイズ大会（ぜんぶの形式）', author: 'K.nom', qs: L.map(q => Object.assign(cleanQ(q), { src: q.id })), created: t, updated: t + 1e10, recv: false };
   await dbPut('sets', set);
-  await dbPut('sets', { id: 'set2', title: 'もらったセット', author: 'ともだち', qs: L.slice(0, 3).map(cleanQ), created: t, updated: t - 5, recv: true });
+  await dbPut('sets', { id: 'set2', title: 'もらったセット', author: 'ともだち', qs: L.slice(0, 3).map(cleanQ), created: t, updated: t + 1e10 - 5, recv: true });
   return L.length;
 };

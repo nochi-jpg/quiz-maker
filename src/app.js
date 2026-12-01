@@ -110,6 +110,10 @@ function openSettings(tab = 'look') {
         h('div', { class: 'set-data' },
           btn('down', T('バックアップを書き出す', 'バックアップを かきだす'), () => exportBackup()),
           btn('up', T('バックアップを読みこむ', 'バックアップを よみこむ'), async () => { closeModal(m); await importDialog(); })),
+        h('div', { class: 'set-data' }, btn('refresh', T('サンプルを元にもどす', 'サンプルを もとに もどす'), async () => {
+          if (!await okAsk(T('サンプルのセットを元にもどしますか？', 'サンプルの セットを もとに もどしますか？'), T('サンプルをなおしていたら、その変更は消えます', 'サンプルを なおして いたら、その へんこうは きえます'))) return;
+          await installSamples(true); toast(T('サンプルを元にもどしました', 'サンプルを もとに もどしました')); if (APP.redraw && APP.scr !== 'title') APP.redraw();
+        })),
         FS_OK ? h('div', { class: 'set-data' }, btn('expand', T('全画面にする／もどす', 'ぜんがめんに する／もどす'), () => toggleFull())) : null,
         h('div', { class: 'set-note' }, 'クイズメーカー ' + APP_VER + '　' + T('作者', 'さくしゃ') + ' K.nom'));
     }
@@ -135,6 +139,7 @@ async function previewSound(id) {
 /* ---- 起動 ---- */
 async function boot() {
   applyTheme(); fitStage();
+  try { await installSamples(); } catch (e) { console.error('samples', e); }
   addEventListener('resize', fitStage);
   document.addEventListener('fullscreenchange', () => setTimeout(fitStage, 60));
   document.addEventListener('pointerdown', () => auInit(), { once: true });

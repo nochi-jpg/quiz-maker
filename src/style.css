@@ -81,6 +81,7 @@ button{font-family:var(--fui)}
 .tags{display:flex;gap:6px;flex-wrap:nowrap;height:28px;overflow:hidden;flex:none}
 .tag{font-size:15px;padding:0 10px;height:28px;display:inline-flex;align-items:center;gap:4px;border-radius:14px;background:var(--brand-l);color:var(--brand);white-space:nowrap;flex:none;font-weight:bold}
 .tag .ic{width:16px;height:16px}
+.tag.smp{background:#e6f6ea;color:var(--ok)}
 .tag.recv{background:var(--pri-l);color:var(--pri-d)}
 .tag.ty{background:var(--brand);color:#fff}
 /* ===== ライブラリ ===== */

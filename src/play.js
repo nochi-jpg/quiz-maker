@@ -53,7 +53,12 @@ function playQuiz(o) {
 function stopTimer() { clearInterval(P && P.timer); }
 async function quitPlay() {
   if (P.preview) { stopTimer(); stopBGM(); P.onExit(); return; }
-  if (await okAsk(T('やめますか？', 'やめますか？'), T('ここまでの点数はのこりません', 'ここまでの てんすうは のこりません'))) { stopTimer(); stopBGM(); document.onkeydown = null; P = null; gotoSets(SETS.mode || 'play'); }
+  if ($('.modal')) return;
+  const t0 = Date.now(), keys = document.onkeydown; document.onkeydown = null;
+  const yes = await okAsk(T('ゲームをやめますか？', 'ゲームを やめますか？'), T('ここまでの点数はのこりません', 'ここまでの てんすうは のこりません'));
+  if (yes) { stopTimer(); stopBGM(); P = null; gotoSets(SETS.mode || 'play'); return; }
+  // やめなかったら、考えていた時間はなかったことにする
+  const d = Date.now() - t0; if (P) { P.qStart += d; if (P.allEnd) P.allEnd += d; } document.onkeydown = keys;
 }
 function nextQ() {
   if (!P) return;
@@ -70,7 +75,7 @@ function turnCard() {
       h('div', { class: 'turn-n' }, (P.i + 1) + ' / ' + P.qs.length),
       h('div', { class: 'turn-t', 'data-fit': '64,30' }, T(pl.name + 'さんのばん', pl.name + 'さんの ばん')),
       btn('play', T('はじめる', 'はじめる'), () => showQ(), 'big pri')));
-  document.onkeydown = e => { if (e.key === 'Enter') showQ(); };
+  document.onkeydown = e => { if (e.key === 'Enter') showQ(); if (e.key === 'Escape') quitPlay(); };
   showScreen('play');
 }
 function showQ() {
@@ -96,8 +101,9 @@ function showQ() {
   P.area = area; P.foot = foot;
   P.w = ANS[q.type](q, area, foot, ok => answer(ok));
   if (P.mode === 'buzz') lockArea(true);
-  showScreen('play');
+  showScreen('play'); playSE('S:q_deru');
   document.onkeydown = e => {
+    if (e.key === 'Escape') { quitPlay(); return; }
     if (P && P.mode === 'buzz' && !P.done && !e.isComposing) { const k = PKEY.indexOf(e.key.toUpperCase()); if (k >= 0 && k < P.players.length && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); buzz(k); } }
   };
   // 時間
@@ -135,7 +141,7 @@ function answer(ok, timeout) {
     if (timeout) { P.done = true; P.res.push({ q: P.q, ok: false, who: -1 }); return reveal(false, T('時間ぎれ！', 'じかんぎれ！')); }
     if (P.buzz < 0) return;
     if (!ok) {
-      P.locked.add(P.buzz); playSE('S:fuseikai');
+      P.locked.add(P.buzz); playSE('S:q_bubu');
       toast(T(P.players[P.buzz].name + 'さん、ざんねん！', P.players[P.buzz].name + 'さん、ざんねん！'), 1600);
       P.buzz = -1;
       if (P.locked.size >= P.players.length) { P.done = true; P.res.push({ q: P.q, ok: false, who: -1 }); return reveal(false, T('だれも正解できませんでした', 'だれも せいかい できませんでした')); }
@@ -154,7 +160,7 @@ function answer(ok, timeout) {
 }
 function reveal(ok, label) {
   stopTimer();
-  playSE(ok ? 'S:seikai' : 'S:fuseikai');
+  playSE(ok ? 'S:q_pinpon' : 'S:q_bubu');
   if (P.q.type === 'spot') { const qb = $('.qbox', $('#scr-play')); if (qb) qb.style.visibility = 'hidden'; Object.assign(P.area.style, { top: '84px', height: '392px' }); }
   if (P.w && P.w.reveal) P.w.reveal();
   P.area.classList.remove('lock'); P.foot.classList.remove('lock'); P.area.classList.add('shown'); P.foot.innerHTML = '';
@@ -176,7 +182,7 @@ function reveal(ok, label) {
     btn(P.preview ? 'back' : last ? 'trophy' : 'next', P.preview ? T('もどる', 'もどる') : last ? T('結果を見る', 'けっかを みる') : T('次へ', 'つぎへ'), go, 'pri fb-b'));
   $('#scr-play').appendChild(panel);
   fitAll(panel);
-  setTimeout(() => { document.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } }; }, 300);
+  setTimeout(() => { document.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } if (e.key === 'Escape') quitPlay(); }; }, 300);
 }
 /* ---- 画面の配置 ---- */
 function qLayout(q) {
@@ -340,8 +346,10 @@ async function finish() {
       h('div', { class: 'rs-big' }, h('span', { class: 'rs-n' }, sc), h('span', null, ' / ' + total + T('問 正解', 'もん せいかい'))),
       h('div', { class: 'rs-time' }, ic('clock'), T('かかった時間　', 'かかった じかん　') + fmtTime(time)),
       h('div', { class: 'rs-msg' }, sc === total ? T('ぜんぶ正解！すごい！', 'ぜんぶ せいかい！すごい！') : sc >= total * 0.7 ? T('よくできました！', 'よく できました！') : T('もういちどチャレンジしよう！', 'もういちど チャレンジ しよう！')));
+    const me = P;
     const ranks = (await dbGet('meta', 'rank:' + P.set.id)) || [];
     const lastName = (await dbGet('meta', 'rankname')) || '';
+    if (P !== me) return;
     let saved = false;
     const regRow = h('div', { class: 'rs-reg' });
     const nameF = field(lastName, v => {}, { cls: 'sm', max: 8, label: T('名前', 'なまえ'), ph: T('名前', 'なまえ') });
@@ -349,7 +357,7 @@ async function finish() {
       if (saved) return; const nm = nameF.value.trim() || T('ななし', 'ななし');
       ranks.push({ name: nm, score: sc, total, time: Math.round(time), date: Date.now() });
       ranks.sort((a, b) => b.score / b.total - a.score / a.total || a.time - b.time); ranks.splice(10);
-      await dbPut('meta', ranks, 'rank:' + P.set.id); await dbPut('meta', nm, 'rankname'); saved = true;
+      await dbPut('meta', ranks, 'rank:' + P.set.id); if (nameF.value.trim()) await dbPut('meta', nm, 'rankname'); saved = true;
       regRow.innerHTML = ''; regRow.appendChild(h('div', { class: 'hint' }, T('ランキングにのせました', 'ランキングに のせました'))); drawRank();
     }, 'sm pri'));
     left.appendChild(regRow);

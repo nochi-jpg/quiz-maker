@@ -1,5 +1,5 @@
 /* ===== 設定・ことば・保存 ===== */
-const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.1';
+const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.2';
 /* 設定（端末ごと） */
 const SET_DEF = { kana: true, kb: 'romaji', color: 0, uifs: 2, bgm: 1, se: 1, first: true };
 const SET_OPT = {
@@ -181,4 +181,21 @@ async function resolveSet(set) {
   }
   if (ch) await dbPut('sets', set);
   return set;
+}
+/* ---- 内蔵サンプル：入っていなければ入れる（消したものは版が上がるまで入れない） ---- */
+async function installSamples(force) {
+  const del = (await dbGet('meta', 'sampleDel')) || {};
+  let t = Date.now() - 100;
+  for (const smp of SAMPLE_SETS) {
+    const cur = await dbGet('sets', smp.id);
+    const need = force || (cur ? (cur.sver || 0) < smp.sver : !(del[smp.id] >= smp.sver));
+    if (!need) continue;
+    const s = clone(smp); s.created = s.updated = t--; s.qs.forEach((q, i) => { q.created = q.updated = t - i; });
+    await dbPut('sets', s); delete del[smp.id];
+  }
+  await dbPut('meta', del, 'sampleDel');
+}
+async function markSampleDeleted(set) {
+  if (!set.sample) return;
+  const del = (await dbGet('meta', 'sampleDel')) || {}; del[set.id] = set.sver || 1; await dbPut('meta', del, 'sampleDel');
 }

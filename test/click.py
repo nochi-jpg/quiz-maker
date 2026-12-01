@@ -8,6 +8,48 @@ for f in OUT.glob('*.png'): f.unlink()
 SETUP = (ROOT / 'test' / 'setup.js').read_text()
 KANA = MODE == 'kana'
 t = lambda k, h: h if KANA else k
+async def solve(pg, t, shot, KB, tag):
+    async def click(name):
+        await pg.wait_for_timeout(150); await pg.get_by_role('button', name=name, exact=True).filter(visible=True).click(); await pg.wait_for_timeout(150)
+    qn = await pg.evaluate('P.qs.length')
+    for i in range(qn):
+        await pg.wait_for_timeout(200)
+        ty = await pg.evaluate('P.q.type'); q = await pg.evaluate('P.q')
+        await shot(f'{tag}q{i}_{ty}')
+        if ty == 'choice': await pg.locator('.chb', has_text=q['choices'][q['ans']]).click()
+        elif ty == 'ox': await pg.locator('.oxp').nth(0 if q['ox'] else 1).click()
+        elif ty in ('word', 'num'):
+            a = q['answers'][0] if ty == 'word' else q['num']
+            if ty == 'word' and KB == 'kana':
+                pass
+            if ty == 'word' and KB == 'kana':
+                import unicodedata
+                for ch in a:
+                    kata = '\u30a1' <= ch <= '\u30f6'
+                    await pg.locator('.kb .kk.fn').get_by_text('カタカナ' if kata else 'ひらがな', exact=True).click()
+                    d = unicodedata.normalize('NFD', ch)
+                    await pg.locator('.kb .kk').get_by_text(d[0], exact=True).first.click()
+                    if len(d) > 1: await pg.locator('.kb .kk').get_by_text('゛' if d[1] == '\u3099' else '゜', exact=True).click()
+            elif ty == 'num':
+                for ch in a: await pg.locator('.kk.nk', has_text=ch).first.click()
+            else: await pg.locator('.qf-in').fill(a)
+            await shot(f'{tag}q{i}_typed'); await click(t('答える', 'こたえる'))
+        elif ty == 'line':
+            for k, (l, r) in enumerate(q['pairs']):
+                await pg.locator('.lnb:not(.r)').nth(k).click(); await pg.locator('.lnb.r', has_text=r).click()
+            await shot(f'{tag}q{i}_lined'); await click(t('答える', 'こたえる'))
+        elif ty == 'order':
+            for it in q['items']: await pg.locator('.odb:not(.slot)').get_by_text(it, exact=True).click()
+            await shot(f'{tag}q{i}_ordered'); await click(t('答える', 'こたえる'))
+        elif ty == 'blank':
+            import re
+            for a in re.findall(r'【([^】]*)】', q['text']): await pg.locator('.bl-chip', has_text=a).click()
+            await shot(f'{tag}q{i}_filled'); await click(t('答える', 'こたえる'))
+        elif ty == 'spot':
+            box = await pg.locator('.sp-wrap img').bounding_box()
+            await pg.mouse.click(box['x'] + box['width'] * q['spot']['x'], box['y'] + box['height'] * q['spot']['y'])
+        await shot(f'{tag}q{i}_fb')
+        await pg.locator('.fb-b').click()
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
@@ -29,6 +71,7 @@ async def main():
         await pg.evaluate(f"localStorage.setItem('qm_set', JSON.stringify({{kana:{'true' if KANA else 'false'},kb:'{KB}',first:false}}))")
         await pg.evaluate('__seed()')
         await pg.reload(); await pg.wait_for_timeout(400); await pg.evaluate(SETUP)
+        await pg.evaluate('installSamples()')
         B = lambda name: pg.get_by_role('button', name=name, exact=True).filter(visible=True)
         async def click(name, nth=0):
             await pg.wait_for_timeout(150); await B(name).nth(nth).click(); await pg.wait_for_timeout(150)
@@ -71,44 +114,9 @@ async def main():
         await click(t('えらぶ', 'えらぶ')); await shot('bgm'); await click(t('やめる', 'やめる'))
         await click(t('ひとりで', 'ひとりで')); await click(t('そのまま', 'そのまま'))
         await click(t('スタート', 'スタート'))
-        qn = await pg.evaluate('P.qs.length')
-        for i in range(qn):
-            await pg.wait_for_timeout(200)
-            ty = await pg.evaluate('P.q.type'); q = await pg.evaluate('P.q')
-            await shot(f'q{i}_{ty}')
-            if ty == 'choice': await pg.locator('.chb', has_text=q['choices'][q['ans']]).click()
-            elif ty == 'ox': await pg.locator('.oxp').nth(0 if q['ox'] else 1).click()
-            elif ty in ('word', 'num'):
-                a = q['answers'][0] if ty == 'word' else q['num']
-                if ty == 'word' and KB == 'kana':
-                    pass
-                if ty == 'word' and KB == 'kana':
-                    for ch in a:
-                        D = {'が':'か','ぎ':'き','ぐ':'く','げ':'け','ご':'こ','ざ':'さ','じ':'し','ず':'す','ぜ':'せ','ぞ':'そ','だ':'た','で':'て','ど':'と','ば':'は','び':'ひ','ぶ':'ふ','べ':'へ','ぼ':'ほ'}
-                        await pg.locator('.kb .kk').get_by_text(D.get(ch, ch), exact=True).first.click()
-                        if ch in D: await pg.locator('.kb .kk').get_by_text('゛', exact=True).click()
-                elif ty == 'num':
-                    for ch in a: await pg.locator('.kk.nk', has_text=ch).first.click()
-                else: await pg.locator('.qf-in').fill(a)
-                await shot(f'q{i}_typed'); await click(t('答える', 'こたえる'))
-            elif ty == 'line':
-                for k, (l, r) in enumerate(q['pairs']):
-                    await pg.locator('.lnb:not(.r)').nth(k).click(); await pg.locator('.lnb.r', has_text=r).click()
-                await shot(f'q{i}_lined'); await click(t('答える', 'こたえる'))
-            elif ty == 'order':
-                for it in q['items']: await pg.locator('.odb:not(.slot)').get_by_text(it, exact=True).click()
-                await shot(f'q{i}_ordered'); await click(t('答える', 'こたえる'))
-            elif ty == 'blank':
-                import re
-                for a in re.findall(r'【([^】]*)】', q['text']): await pg.locator('.bl-chip', has_text=a).click()
-                await shot(f'q{i}_filled'); await click(t('答える', 'こたえる'))
-            elif ty == 'spot':
-                box = await pg.locator('.sp-wrap img').bounding_box()
-                await pg.mouse.click(box['x'] + box['width'] * q['spot']['x'], box['y'] + box['height'] * q['spot']['y'])
-            await shot(f'q{i}_fb')
-            await pg.locator('.fb-b').click()
+        await solve(pg, t, shot, KB, '')
         await shot('result')
-        print('SCORE', await pg.evaluate('P.players[0].score'), '/', qn)
+        print('SCORE', await pg.evaluate('P.players[0].score'), '/', await pg.evaluate('P.qs.length'))
         await pg.locator('.rs-reg .btn').click(); await shot('result_rank')
         # はやおし
         await click(t('セットをえらぶ', 'セットを えらぶ')); await pg.locator('.card').nth(0).click()
@@ -123,6 +131,12 @@ async def main():
         await click(t('スタート', 'スタート')); await shot('turn_card')
         await click(t('はじめる', 'はじめる')); await shot('turn_q')
         await click(t('やめる', 'やめる')); await click(t('はい', 'はい'))
+        # サンプル
+        for sid in ['sample-1', 'sample-2', 'sample-3']:
+            await pg.evaluate("PS.mode='solo'; PS.time='none'; PS.order='keep'; dbGet('sets','%s').then(s=>playQuiz({set:s}))" % sid); await pg.wait_for_timeout(300)
+            await solve(pg, t, shot, KB, sid[-1] + '_'); await pg.wait_for_timeout(500)
+            print(sid, 'SCORE', await pg.evaluate('P.players[0].score'), '/', await pg.evaluate('P.qs.length'))
+        await pg.evaluate("gotoSets('play')"); await shot('sets_with_samples')
         print('ERRORS', errs[:10]); print('BAD SHOTS', allbad)
         await b.close()
 asyncio.run(main())
