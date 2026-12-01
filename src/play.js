@@ -128,7 +128,7 @@ function lockArea(on) {
 function buzz(i) {
   if (!P || P.mode !== 'buzz' || P.done || P.buzz >= 0 || P.locked.has(i)) return;
   P.buzz = i; playSE('S:pikon'); lockArea(false);
-  toast(T(P.players[i].name + 'さん、答えてください', P.players[i].name + 'さん、こたえて ください'), 1600);
+  if (!TUT.on) toast(T(P.players[i].name + 'さん、答えてください', P.players[i].name + 'さん、こたえて ください'), 1600);
 }
 function timeUp() {
   playSE('S:beep');
@@ -231,7 +231,7 @@ const ANS = {
     const submit = () => { if (area.classList.contains('lock')) return; if (!inp.value.trim()) { toast(T('数字を書いてください', 'すうじを かいて ください')); return; } done(strip(inp.value) === normNum(q.num)); };
     inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
     foot.append(inp, h('div', { class: 'qf-unit' }, q.unit || '')); goBtn(foot, true, submit);
-    area.appendChild(numKB(() => inp));
+    const tk = numKB(() => inp); tk.style.setProperty('--tkh', Math.min(74, Math.floor((parseInt(area.style.height) - 24 - 16) / 4)) + 'px'); area.appendChild(tk);
     setTimeout(() => { if (!area.classList.contains('lock') && !COARSE) inp.focus(); }, 50);
     return { reveal() { inp.disabled = true; } };
   },

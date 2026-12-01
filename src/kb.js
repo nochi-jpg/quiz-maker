@@ -71,13 +71,16 @@ function kanaKB(getInp, opts = {}) {
   render();
   return box;
 }
-/* 数字ボタン（数字入力の問題用） */
+/* 数字ボタン（数字入力の問題用）：テンキーのならび */
 function numKB(getInp) {
   const keep = e => e.preventDefault();
-  const box = h('div', { class: 'kb kb-n' });
-  for (const c of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', '-', '/'])
-    box.appendChild(h('button', { class: 'kk nk', onmousedown: keep, onclick: () => { playSE('S:cursor'); const i = getInp(); if (i) kbType(i, c); } }, c));
-  box.appendChild(h('button', { class: 'kk fn', onmousedown: keep, onclick: () => { playSE('S:cursor'); const i = getInp(); if (i) kbBack(i); } }, ic('bksp'), h('span', null, T('消す', 'けす'))));
+  const box = h('div', { class: 'tenkey' });
+  const key = (label, fn, cls = '') => h('button', { class: 'kk tk ' + cls, onmousedown: keep, onclick: () => { playSE('S:cursor'); const i = getInp(); if (i) fn(i); } }, label);
+  const num = c => key(c, i => kbType(i, c));
+  box.append(num('7'), num('8'), num('9'), key([ic('bksp'), h('span', null, T('1字消す', '1じけす'))], i => kbBack(i), 'fn'),
+    num('4'), num('5'), num('6'), num('/'),
+    num('1'), num('2'), num('3'), num('-'),
+    key('0', i => kbType(i, '0'), 'zero'), num('.'), key([ic('trash'), h('span', null, T('全部消す', 'ぜんぶけす'))], i => { i.value = ''; i.dispatchEvent(new Event('input')); }, 'fn'));
   return box;
 }
 /* 文字を入れるダイアログ（ひらがなボタンつき） */

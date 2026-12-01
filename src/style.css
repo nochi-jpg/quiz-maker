@@ -46,7 +46,7 @@ button{font-family:var(--fui)}
 .inp::placeholder,.ta::placeholder{color:#a8b0c2}
 .hint{font-size:16px;color:var(--sub);line-height:1.45}
 /* トースト・モーダル */
-#toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);max-width:1100px;background:var(--tx);color:#fff;padding:12px 22px;border-radius:12px;font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:300;text-align:center;line-height:1.4;white-space:nowrap}
+#toast{z-index:700;position:absolute;left:50%;bottom:70px;transform:translateX(-50%);max-width:1100px;background:var(--tx);color:#fff;padding:12px 22px;border-radius:12px;font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:300;text-align:center;line-height:1.4;white-space:nowrap}
 #toast.show{opacity:1}
 .modal{position:absolute;inset:0;background:rgba(20,30,60,.45);display:flex;align-items:center;justify-content:center;z-index:100}
 .dlg{background:#fff;border:2px solid var(--line);border-radius:16px;padding:22px 28px;color:var(--tx);max-width:1240px;box-shadow:0 10px 30px #0003}
@@ -63,7 +63,7 @@ button{font-family:var(--fui)}
 .tt-btns{position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;gap:24px}
 .tt-btns .btn.big{width:300px}
 .tt-btns .btn.big:last-child{width:460px}
-.tt-author{position:absolute;left:0;right:0;top:560px;text-align:center;font-size:18px;color:var(--sub)}
+.tt-author{position:absolute;left:0;right:0;top:620px;text-align:center;font-size:18px;color:var(--sub)}
 .tt-ver{position:absolute;right:20px;bottom:14px;font-size:15px;color:#9aa0ab}
 /* ===== 共通の上の行 ===== */
 .sc-title{position:absolute;left:190px;right:190px;top:12px;height:48px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;color:var(--brand);white-space:nowrap;overflow:hidden}
@@ -250,7 +250,11 @@ button{font-family:var(--fui)}
 textarea.kbd-in{height:96px}
 .dlg-kb .kb{margin-top:4px}
 .kb-play{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
-.qarea .kb-n{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.tenkey{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,104px) 150px;grid-template-rows:repeat(4,var(--tkh,74px));gap:8px}
+.kk.tk{height:auto;font-size:32px;font-family:Arial,var(--fui)}
+.kk.tk.zero{grid-column:span 2}
+.kk.tk.fn{font-size:17px;font-family:var(--fui);color:var(--brand);background:var(--soft)}
+.kk.tk.fn .ic{width:22px;height:22px}
 /* ===== BGMえらび ===== */
 .dlg-bgm{width:1120px}
 .bgm-grid{display:grid;grid-template-columns:repeat(6,168px);grid-auto-rows:56px;gap:10px;height:254px}
@@ -395,3 +399,26 @@ textarea.kbd-in{height:96px}
 .rm-s{font-size:36px;font-weight:bold;color:var(--pc);white-space:nowrap}
 .rs-btns{position:absolute;left:0;right:0;top:620px;display:flex;justify-content:center;gap:20px}
 .rs-btns .btn{width:300px;height:60px;font-size:22px}
+/* ===== チュートリアル ===== */
+.btn.big.tt-tut{position:absolute;left:490px;top:508px;width:300px}
+.tut-cards .card{cursor:pointer}
+.tut-top{display:flex;align-items:center;gap:8px;height:34px;flex:none}
+.tut-no{width:34px;height:34px;border-radius:17px;background:var(--brand);color:#fff;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
+.tut-d{font-size:18px;color:var(--sub);line-height:1.45;height:78px;overflow:hidden;flex:none}
+.tut-note{position:absolute;left:0;right:0;top:630px;text-align:center;font-size:17px;color:var(--sub)}
+#tut{position:absolute;inset:0;z-index:500;pointer-events:none}
+#tut .tb{position:absolute;background:rgba(10,18,40,.62);pointer-events:auto}
+#tut .tb-all{inset:0}
+#tut .thole{position:absolute;border:4px solid var(--pri);border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(240,140,0,.9);pointer-events:none;animation:tglow 1.2s infinite}
+@keyframes tglow{50%{box-shadow:0 0 0 3px #fff,0 0 6px 2px rgba(240,140,0,.5)}}
+.tballoon{position:absolute;width:600px;height:188px;background:#fff;border:3px solid var(--brand);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;pointer-events:auto;box-shadow:0 8px 24px #0005}
+.tb-head{display:flex;justify-content:space-between;align-items:center;height:24px;font-size:16px;font-weight:bold;color:var(--brand);flex:none;white-space:nowrap}
+.tb-msg{flex:1;font-size:23px;font-weight:bold;line-height:1.4;color:var(--tx);overflow:hidden;display:flex;align-items:center}
+.tb-btns{display:flex;justify-content:space-between;align-items:center;height:42px;flex:none}
+.tb-btns .btn{width:150px}
+.tb-btns .btn.tb-next{width:170px}
+.tb-hint{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:bold;color:var(--pri-d);white-space:nowrap}
+.tclear{position:absolute;left:340px;top:180px;width:600px;height:360px;background:#fff;border:4px solid var(--pri);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:auto;color:var(--pri-d);padding:0 24px}
+.tc-t{font-size:44px;font-weight:bold}
+.tc-s{font-size:22px;font-weight:bold;color:var(--tx);height:64px;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.tclear .dlg-btns .btn{min-width:240px}

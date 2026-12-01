@@ -31,7 +31,7 @@ async def solve(pg, t, shot, KB, tag):
                     await pg.locator('.kb .kk').get_by_text(d[0], exact=True).first.click()
                     if len(d) > 1: await pg.locator('.kb .kk').get_by_text('゛' if d[1] == '\u3099' else '゜', exact=True).click()
             elif ty == 'num':
-                for ch in a: await pg.locator('.kk.nk', has_text=ch).first.click()
+                for ch in a: await pg.locator('.kk.tk').get_by_text(ch, exact=True).click()
             else: await pg.locator('.qf-in').fill(a)
             await shot(f'{tag}q{i}_typed'); await click(t('答える', 'こたえる'))
         elif ty == 'line':

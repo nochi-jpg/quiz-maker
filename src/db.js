@@ -1,5 +1,5 @@
 /* ===== 設定・ことば・保存 ===== */
-const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.2';
+const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.3';
 /* 設定（端末ごと） */
 const SET_DEF = { kana: true, kb: 'romaji', color: 0, uifs: 2, bgm: 1, se: 1, first: true };
 const SET_OPT = {
@@ -45,7 +45,7 @@ const BASE_TAGS = [['国語', 'こくご'], ['算数', 'さんすう'], ['理科
 const tagName = t => { const b = BASE_TAGS.find(x => x[0] === t); return b ? T(b[0], b[1]) : t; };
 
 /* ---- IndexedDB ---- */
-const DB_NAME = 'quizmaker';
+let DB_NAME = 'quizmaker';
 let _db = null;
 function dbOpen() {
   if (_db) return Promise.resolve(_db);

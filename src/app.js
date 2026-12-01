@@ -52,6 +52,7 @@ function gotoTitle() {
       btn('play', T('あそぶ', 'あそぶ'), () => gotoSets('play'), 'big pri'),
       btn('pencil', T('つくる', 'つくる'), () => gotoLib(), 'big'),
       btn('load', T('もらったクイズを読みこむ', 'もらったクイズを よみこむ'), () => importDialog(), 'big')),
+    btn('cap', T('チュートリアル', 'チュートリアル'), () => gotoTutMenu(), 'big tt-tut'),
     FS_OK ? btn('expand', T('全画面', 'ぜんがめん'), () => toggleFull(), 'tl') : null,
     btn('gear', T('設定', 'せってい'), () => openSettings(), 'tr'),
     h('div', { class: 'tt-author' }, T('作者　K.nom', 'さくしゃ　K.nom')),
