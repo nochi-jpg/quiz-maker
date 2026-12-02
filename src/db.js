@@ -1,5 +1,5 @@
 /* ===== 設定・ことば・保存 ===== */
-const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.4';
+const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.4.1';
 /* 設定（端末ごと） */
 const SET_DEF = { kana: true, kb: 'romaji', color: 0, uifs: 2, bgm: 1, se: 1, first: true };
 const SET_OPT = {
@@ -30,7 +30,7 @@ function applyTheme() {
 /* 問題の形式 */
 const TYPES = [
   { id: 'choice', k: '四択', h: 'よんたく', icon: 'box' },
-  { id: 'ox', k: '〇×', h: 'まるばつ', icon: 'ox' },
+  { id: 'ox', k: 'まるばつ', h: 'まるばつ', icon: 'ox' },
   { id: 'word', k: 'ことば入力', h: 'ことばにゅうりょく', icon: 'text' },
   { id: 'num', k: '数字入力', h: 'すうじにゅうりょく', icon: 'hash' },
   { id: 'line', k: '線つなぎ', h: 'せんつなぎ', icon: 'link' },

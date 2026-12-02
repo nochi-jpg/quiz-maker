@@ -10,6 +10,17 @@ window.__overflow = () => {
     if (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2) bad.push('OVER ' + name + ` ${el.scrollWidth}/${el.clientWidth} ${el.scrollHeight}/${el.clientHeight}`);
     if (r.left < st.left - 1 || r.top < st.top - 1 || r.right > st.right + 1 || r.bottom > st.bottom + 1) bad.push('OUT ' + name);
   }
+  // 箱の外にはみ出していないか（カード・パネル・ダイアログなど）
+  for (const box of document.querySelectorAll('.qcard,.card,.panel,.fpanel,.se-left,.se-row,.dlg,.su-row,.tballoon,.fb,.mcard,.turn-card,.rk,.tclear')) {
+    if (!vis(box)) continue;
+    const R = box.getBoundingClientRect(), cs = getComputedStyle(box);
+    if (cs.animationName !== 'none' && box.getAnimations && box.getAnimations().some(a => a.playState === 'running')) continue;
+    for (const el of box.querySelectorAll('.btn,.tag,.inp,.ta,.tags,.qc-q,.qc-a,.card-t,.card-a,.p-cap,.hint,.kb,.tenkey,.f-item,.tchip')) {
+      if (!vis(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.left < R.left + 1 || r.top < R.top + 1 || r.right > R.right - 1 || r.bottom > R.bottom - 1) bad.push('CLIP ' + box.className.slice(0, 16) + ' > ' + el.className.slice(0, 16) + ':' + (el.textContent || '').trim().slice(0, 10) + ` ${Math.round(r.bottom - R.bottom)}`);
+    }
+  }
   // ボタンのかぶり（同じ親の中）
   const bs = [...document.querySelectorAll('.btn,.qcard,.card,.f-item,.se-row,.panel,.chb,.lnb,.odb,.bl-chip')].filter(vis);
   for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {

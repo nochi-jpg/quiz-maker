@@ -110,7 +110,7 @@ function qCard(q, fs, redraw) {
     pick ? h('span', { class: 'qc-chk' }, on ? ic('check') : null) : null),
   h('div', { class: 'qc-q', 'data-fit': '20,14' }, qTitle(q)),
   h('div', { class: 'qc-a' }, T('答え：', 'こたえ：') + answerText(q)),
-  h('div', { class: 'tags' }, (q.tags || []).map(t => h('span', { class: 'tag' }, tagName(t)))));
+  h('div', { class: 'tags' }, (q.tags || []).slice(0, 3).map(t => h('span', { class: 'tag' }, tagName(t))), (q.tags || []).length > 3 ? h('span', { class: 'tag' }, '+' + (q.tags.length - 3)) : null));
   if (!pick) card.appendChild(h('div', { class: 'qc-btns' },
     btn('move', T('うつす', 'うつす'), async e => { e.stopPropagation(); const f = await pickFolder(T('どのフォルダにうつしますか？', 'どの フォルダに うつしますか？')); if (f !== null) { q.folder = f; await dbPut('q', q); redraw(); } }, 'xs'),
     btn('copy', T('コピー', 'コピー'), async e => { e.stopPropagation(); const c = clone(q); c.id = uid(); c.created = c.updated = Date.now(); await dbPut('q', c); toast(T('コピーしました', 'コピーしました')); redraw(); }, 'xs'),

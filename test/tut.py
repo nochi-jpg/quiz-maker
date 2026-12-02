@@ -9,6 +9,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
         pg = await b.new_page(viewport={'width': 1280, 'height': 720}, accept_downloads=True)
+        await pg.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='@font-face{font-family:"BIZ UDPGothic";src:url(FONT400) format("woff2");font-weight:400}@font-face{font-family:"BIZ UDPGothic";src:url(FONT700) format("woff2");font-weight:700}';document.head.appendChild(s)})""".replace('FONT400', 'file://' + str(ROOT / 'test' / 'biz-udpgothic-japanese-400-normal.woff2')).replace('FONT700', 'file://' + str(ROOT / 'test' / 'biz-udpgothic-japanese-700-normal.woff2')))
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto('file://' + str(ROOT / 'quiz-maker.html'))
         await pg.evaluate("localStorage.setItem('qm_set', JSON.stringify({kana:%s,kb:'kana',first:false}))" % ('true' if MODE == 'kana' else 'false'))
@@ -34,6 +35,13 @@ async def main():
                 await pg.wait_for_selector('.tballoon.show', timeout=5000); await pg.wait_for_timeout(250)
                 await shot(f'c{ci}_s{si}')
                 st = await pg.evaluate(f"(()=>{{const s=TUT_CH[{ci}].steps[{si}];return {{next:!!s.next, keys:s.keys||null}}}})()")
+                # 光っていないボタンを押しても、なにも起きないか（JSでclickを送る＝すりぬけテスト）
+                leak = await pg.evaluate('''(()=>{const before=[APP.scr,document.querySelectorAll('.modal').length,TUT.i,P&&P.done];
+                  const bs=[...document.querySelectorAll('.screen.show button, .modal button')].filter(b=>!b.closest('#tut')&&b!==TUT.el&&!(TUT.el&&TUT.el.contains(b)&&b===TUT.el));
+                  let n=0; for(const b of bs){ if(TUT.el && b.contains(TUT.el)) continue; if(TUT.el && TUT.el.contains(b) && !TUT.ch.steps[TUT.i].next && b===TUT.el) continue; b.click(); n++; if(n>25)break; }
+                  const after=[APP.scr,document.querySelectorAll('.modal').length,TUT.i,P&&P.done];
+                  return JSON.stringify(before)===JSON.stringify(after)?null:[before,after,n];})()''')
+                if leak: print('LEAK', ci, si, leak)
                 if st['next']: await pg.locator('.tb-next').click()
                 elif st['keys']: await pg.keyboard.press(st['keys'][0])
                 else:

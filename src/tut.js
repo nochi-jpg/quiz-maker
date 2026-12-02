@@ -208,7 +208,7 @@ document.addEventListener('click', e => {
   if (!TUT.on || TUT.phase !== 'show' || !TUT.el) return;
   const st = TUT.ch.steps[TUT.i]; if (!st || st.next || st.done) return;
   if (e.target.closest && e.target.closest('#tut')) return;
-  if (TUT.el.contains(e.target)) tutAdvance(true);
+  if (TUT.el.contains(e.target) && tutAllowed(e)) tutAdvance(true);
 }, true);
 /* キーは、その手順で使うものだけ通す（日本語入力がオンでも効くように e.code も見る） */
 window.addEventListener('keydown', e => {
@@ -218,3 +218,20 @@ window.addEventListener('keydown', e => {
   if (st && st.keys && TUT.phase === 'show' && (st.keys.includes(k) || st.keys.includes(c))) return;
   e.stopPropagation(); e.preventDefault();
 }, true);
+/* 押させたいところ以外は、クリックも長押しもすべて止める（光っている場所の中にある別のボタンも止める） */
+function tutAllowed(e) {
+  if (e.target.closest && e.target.closest('#tut')) return true;          // ふきだしのボタン
+  if (e.target.closest && e.target.closest('#toast,#tip')) return true;
+  const st = TUT.ch && TUT.ch.steps[TUT.i];
+  if (!st || TUT.phase !== 'show' || !TUT.el || st.next) return false;    // 見るだけの手順・待っている間はなにも押せない
+  if (!TUT.el.contains(e.target)) return false;
+  // 光っているのがボタンそのものならOK。カードなどの中にある小さいボタンは止める
+  const b = e.target.closest('button,input,textarea,[onclick]');
+  return !b || b === TUT.el || !TUT.el.contains(b) || b.contains(TUT.el);
+}
+for (const ev of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart']) {
+  window.addEventListener(ev, e => {
+    if (!TUT.on || tutAllowed(e)) return;
+    e.stopPropagation(); e.preventDefault();
+  }, { capture: true, passive: false });
+}

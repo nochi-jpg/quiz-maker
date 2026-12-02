@@ -54,6 +54,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
         pg = await b.new_page(viewport={'width': 1280, 'height': 720})
+        await pg.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='@font-face{font-family:"BIZ UDPGothic";src:url(FONT400) format("woff2");font-weight:400}@font-face{font-family:"BIZ UDPGothic";src:url(FONT700) format("woff2");font-weight:700}';document.head.appendChild(s)})""".replace('FONT400', 'file://' + str(ROOT / 'test' / 'biz-udpgothic-japanese-400-normal.woff2')).replace('FONT700', 'file://' + str(ROOT / 'test' / 'biz-udpgothic-japanese-700-normal.woff2')))
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)

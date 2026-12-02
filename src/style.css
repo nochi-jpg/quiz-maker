@@ -60,10 +60,10 @@ button{font-family:var(--fui)}
 .dlg-ask{min-width:600px}
 .dlg-ask .inp{margin-top:12px}
 /* ===== タイトル ===== */
-.tt-logo{position:absolute;left:394px;top:22px;width:492px;height:246px;animation:floaty 4s ease-in-out infinite}
+.tt-logo{position:absolute;left:394px;top:36px;width:492px;height:246px;animation:floaty 4s ease-in-out infinite}
 @keyframes floaty{50%{transform:translateY(-6px)}}
 .tt-logo svg{display:block}
-.tt-btns{position:absolute;left:0;right:0;top:290px;display:flex;justify-content:center;gap:24px}
+.tt-btns{position:absolute;left:0;right:0;top:310px;display:flex;justify-content:center;gap:24px}
 .mcard{width:360px;height:180px;border-radius:20px;border:3px solid var(--brand);background:#fff;color:var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:10px 22px;box-shadow:0 6px 0 var(--line);transition:transform .15s,box-shadow .15s,background .15s,color .15s;font-family:var(--fui)}
 .mcard .mc-ic{width:64px;height:64px;border-radius:32px;background:var(--brand-l);display:flex;align-items:center;justify-content:center;transition:background .15s}
 .mcard .mc-l{font-size:30px;font-weight:bold;height:38px;line-height:38px;white-space:nowrap}
@@ -75,7 +75,7 @@ button{font-family:var(--fui)}
 .mcard:hover .mc-d{color:#e8eeff}
 .mcard.m-play:hover{background:var(--pri);color:#fff;box-shadow:0 11px 0 var(--pri-d)}
 .mcard:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
-.tt-author{position:absolute;left:0;right:0;top:600px;text-align:center;font-size:18px;color:var(--sub)}
+.tt-author{position:absolute;left:0;right:0;top:622px;text-align:center;font-size:18px;color:var(--sub)}
 .tt-ver{position:absolute;right:20px;bottom:14px;font-size:15px;color:#9aa0ab}
 /* ===== 共通の上の行 ===== */
 .sc-title{position:absolute;left:190px;right:190px;top:12px;height:48px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;color:var(--brand);white-space:nowrap;overflow:hidden}
@@ -115,16 +115,18 @@ button{font-family:var(--fui)}
 .l-kw{width:290px;height:42px;display:flex;align-items:center;gap:6px;flex:none;color:var(--brand)}
 .l-tag{width:170px}.l-sort{width:230px}.l-new{width:266px}
 .qgrid{position:absolute;left:264px;top:148px;width:1000px;height:474px;display:grid;grid-template-columns:repeat(3,324px);grid-template-rows:repeat(2,230px);gap:14px}
-.qcard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;overflow:hidden;box-shadow:0 3px 0 var(--line);position:relative}
+.qcard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;overflow:hidden;box-shadow:0 3px 0 var(--line);position:relative}
 .qcard{transition:transform .15s,box-shadow .15s,border-color .15s}
 .qcard:hover{border-color:var(--pri);transform:translateY(-4px);box-shadow:0 8px 0 var(--line)}
 .qcard.sel{border:3px solid var(--pri);background:var(--pri-l)}
 .qc-top{display:flex;gap:6px;height:28px;align-items:center;flex:none}
 .qc-chk{margin-left:auto;width:32px;height:32px;border-radius:8px;border:2px solid var(--line2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--pri-d);flex:none}
 .qc-chk .ic{width:24px;height:24px}
-.qc-q{font-size:20px;font-weight:bold;line-height:1.35;height:82px;overflow:hidden;flex:none;color:var(--tx);word-break:break-all}
-.qc-a{font-size:15px;color:var(--sub);height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
-.qc-btns{display:flex;gap:6px;margin-top:auto;flex:none}
+.qc-q{font-size:20px;font-weight:bold;line-height:1.3;max-height:76px;overflow:hidden;flex:none;color:var(--tx);word-break:break-all;margin-top:2px}
+.qc-a{font-size:15px;color:var(--sub);height:20px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.qc-btns{display:flex;gap:6px;margin-top:auto;flex:none;padding-top:4px}
+.qcard .tags{height:26px}
+.qcard .tags .tag{height:26px;font-size:14px}
 .qc-btns .btn{flex:1}
 .l-pager{position:absolute;left:264px;top:636px;width:1000px;height:56px;display:flex;justify-content:center;align-items:center;gap:16px}
 .l-pager .btn{width:150px}
@@ -224,11 +226,11 @@ button{font-family:var(--fui)}
 .ed-ins{width:200px}
 .dlg-kb .ed-ins{margin-top:8px}
 /* ===== 設定 ===== */
-.dlg-set{width:1000px;height:620px;display:flex;flex-direction:column}
+.dlg-set{width:1000px;height:560px;display:flex;flex-direction:column}
 .set-tabs{display:flex;gap:10px;margin-bottom:14px;flex:none}
 .set-tabs .btn{width:200px}
 .set-body{flex:1;overflow:hidden}
-.set-row{display:flex;align-items:center;gap:10px;height:54px;margin-bottom:8px}
+.set-row{display:flex;align-items:center;gap:10px;height:56px;margin-bottom:14px}
 .set-l{width:230px;font-size:20px;flex:none;font-weight:bold;white-space:nowrap;overflow:hidden}
 .set-row .btn{min-width:150px}
 .set-row .btn.wide{width:260px}
@@ -282,16 +284,16 @@ textarea.kbd-in{height:96px}
 .bgm-c.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .bgm-c.on .ic{color:#fff}
 /* ===== あそびかた ===== */
-#scr-setup{padding-top:124px}
+#scr-setup{padding-top:140px}
 .su-set{position:absolute;left:190px;right:190px;top:66px;height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;color:var(--sub);white-space:nowrap;overflow:hidden}
-.su-row{display:flex;align-items:center;gap:10px;height:60px;margin:0 40px 14px}
+.su-row{display:flex;align-items:center;gap:10px;height:60px;margin:0 60px 18px}
 .su-l{width:220px;font-size:20px;font-weight:bold;flex:none;white-space:nowrap;overflow:hidden}
 .su-m{width:300px}.su-n{width:86px}.su-t{width:180px}.su-s{width:110px}
-.su-p{width:154px;display:flex;align-items:center;gap:4px;flex:none;border-bottom:5px solid var(--pc);padding-bottom:2px}
+.su-p{width:148px;display:flex;align-items:center;gap:4px;flex:none;border-bottom:5px solid var(--pc);padding-bottom:2px}
 .su-k{width:34px;height:34px;border-radius:8px;background:var(--pc);color:#fff;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none;font-family:Arial,sans-serif}
 .su-p .inp{flex:1;min-width:0;padding:0 8px}
 .su-bgm{width:360px;height:48px;border:2px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:19px;font-weight:bold;color:var(--brand);overflow:hidden;white-space:nowrap}
-.su-hint{margin:0 40px;font-size:17px;color:var(--sub);line-height:1.5;height:54px;overflow:hidden}
+.su-hint{margin:0 60px;font-size:17px;color:var(--sub);line-height:1.5;height:54px;overflow:hidden}
 .btn.su-go{position:absolute;left:470px;top:612px}
 /* ===== クイズ ===== */
 .ph{position:absolute;left:186px;right:186px;top:12px;height:48px;display:flex;align-items:center;justify-content:center;gap:10px}
@@ -393,7 +395,7 @@ textarea.kbd-in{height:96px}
 .turn-n{font-size:24px;font-weight:bold;color:var(--sub)}
 .turn-t{width:100%;height:100px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--pc);white-space:nowrap;overflow:hidden}
 /* 結果 */
-.rs-left{position:absolute;left:60px;top:100px;width:560px;height:500px;display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:30px}
+.rs-left{position:absolute;left:60px;top:96px;width:560px;height:470px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .rs-big{font-size:30px;font-weight:bold;color:var(--brand);white-space:nowrap}
 .rs-n{font-size:96px;color:var(--pri)}
 .rs-time{font-size:22px;font-weight:bold;display:flex;align-items:center;gap:8px}
@@ -402,6 +404,7 @@ textarea.kbd-in{height:96px}
 .rs-reg .inp{width:200px}
 .rs-reg .btn{width:260px}
 .rs-rank{position:absolute;left:660px;top:96px;width:560px;height:500px}
+.rs-rank .rk{height:470px}
 .rk{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--soft);display:flex;flex-direction:column;gap:4px}
 .rk-h{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:bold;color:var(--brand);height:36px}
 .rk-row{display:flex;align-items:center;gap:10px;height:38px;background:#fff;border-radius:8px;padding:0 10px;font-size:19px;font-weight:bold}
@@ -409,7 +412,7 @@ textarea.kbd-in{height:96px}
 .rk-n{flex:1;white-space:nowrap;overflow:hidden;min-width:0}
 .rk-s{width:80px;text-align:right}
 .rk-t{width:140px;text-align:right;color:var(--sub);font-size:17px;white-space:nowrap}
-.rk-none{padding:20px;text-align:center}
+.rk-none{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
 .dlg-rank{width:640px}
 .rs-mt{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:22px;font-weight:bold;color:var(--sub)}
 .rs-multi{position:absolute;left:290px;top:140px;width:700px;display:flex;flex-direction:column;gap:14px}
@@ -421,7 +424,7 @@ textarea.kbd-in{height:96px}
 .rs-btns{position:absolute;left:0;right:0;top:620px;display:flex;justify-content:center;gap:20px}
 .rs-btns .btn{width:300px;height:60px;font-size:22px}
 /* ===== チュートリアル ===== */
-.btn.tt-tut{position:absolute;left:480px;top:512px;width:320px;height:54px;font-size:21px}
+.btn.tt-tut{position:absolute;left:480px;top:536px;width:320px;height:54px;font-size:21px}
 .tut-cards .card{cursor:pointer}
 .tut-top{display:flex;align-items:center;gap:8px;height:34px;flex:none}
 .tut-no{width:34px;height:34px;border-radius:17px;background:var(--brand);color:#fff;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
