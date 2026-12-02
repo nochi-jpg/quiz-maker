@@ -21,7 +21,7 @@ async function toggleFull() {
 /* 画面を出す。redraw はモードや色を変えたときに描きなおす関数 */
 function showScreen(name, redraw) {
   $$('.screen').forEach(s => s.classList.toggle('show', s.id === 'scr-' + name));
-  $$('.modal').forEach(m => m.remove());
+  $$('.modal').forEach(m => m.remove()); hideTip();
   APP.scr = name; if (redraw) APP.redraw = redraw;
   requestAnimationFrame(() => fitAll($('#scr-' + name)));
 }
@@ -33,15 +33,19 @@ function topBar(s, title, onBack, opts = {}) {
 }
 /* ---- ロゴ（SVG） ---- */
 function logoEl() {
-  return h('div', { class: 'tt-logo', html: `<svg viewBox="0 0 600 300" width="600" height="300">
+  return h('div', { class: 'tt-logo', html: `<svg viewBox="0 0 600 300" width="492" height="246">
     <g transform="translate(300 92)">
       <path d="M-58 -62h116a22 22 0 0 1 22 22v62a22 22 0 0 1 -22 22h-50l-26 26v-26h-40a22 22 0 0 1 -22 -22v-62a22 22 0 0 1 22 -22z" fill="var(--brand)"/>
       <text x="0" y="4" text-anchor="middle" dominant-baseline="middle" font-size="96" font-weight="bold" fill="#fff" font-family="Arial,sans-serif">?</text>
-      <circle cx="74" cy="-58" r="18" fill="#f08c00"/><text x="74" y="-57" text-anchor="middle" dominant-baseline="middle" font-size="26" font-weight="bold" fill="#fff" font-family="Arial,sans-serif">!</text>
     </g>
     <text x="300" y="212" text-anchor="middle" font-size="64" font-weight="bold" fill="var(--brand)" font-family="Arial Rounded MT Bold,Arial,sans-serif" letter-spacing="2">Quiz Maker</text>
     <text x="300" y="268" text-anchor="middle" font-size="36" font-weight="bold" fill="#5a6a90" font-family="BIZ UDPGothic,sans-serif" letter-spacing="6">クイズメーカー</text>
   </svg>` });
+}
+/* タイトルの大きいメニュー（アイコン・名前・せつめい） */
+function menuCard(icon, label, desc, fn, cls) {
+  return h('button', { class: 'mcard ' + cls, onclick: () => { hideTip(); playSE('S:kettei'); fn(); } },
+    h('div', { class: 'mc-ic' }, ic(icon, 44)), h('div', { class: 'mc-l' }, label), h('div', { class: 'mc-d', 'data-fit': '17,12' }, desc));
 }
 /* ---- タイトル ---- */
 function gotoTitle() {
@@ -49,10 +53,10 @@ function gotoTitle() {
   const s = $('#scr-title'); s.innerHTML = '';
   s.append(logoEl(),
     h('div', { class: 'tt-btns' },
-      btn('play', T('あそぶ', 'あそぶ'), () => gotoSets('play'), 'big pri'),
-      btn('pencil', T('つくる', 'つくる'), () => gotoLib(), 'big'),
-      btn('load', T('もらったクイズを読みこむ', 'もらったクイズを よみこむ'), () => importDialog(), 'big')),
-    btn('cap', T('チュートリアル', 'チュートリアル'), () => gotoTutMenu(), 'big tt-tut'),
+      menuCard('play', T('あそぶ', 'あそぶ'), T('セットをえらんでクイズを解く。ひとりでも、みんなでも', 'セットを えらんで クイズを とく。ひとりでも、みんなでも'), () => gotoSets('play'), 'm-play'),
+      menuCard('pencil', T('つくる', 'つくる'), T('問題を作って、セット（プレイリスト）にまとめる', 'もんだいを つくって、セット（プレイリスト）に まとめる'), () => gotoLib(), 'm-make'),
+      menuCard('load', T('よみこむ', 'よみこむ'), T('友だちからもらったクイズのファイルを入れる', 'ともだちから もらった クイズの ファイルを いれる'), () => importDialog(), 'm-load')),
+    btn('cap', T('チュートリアル', 'チュートリアル'), () => gotoTutMenu(), 'tt-tut'),
     FS_OK ? btn('expand', T('全画面', 'ぜんがめん'), () => toggleFull(), 'tl') : null,
     btn('gear', T('設定', 'せってい'), () => openSettings(), 'tr'),
     h('div', { class: 'tt-author' }, T('作者　K.nom', 'さくしゃ　K.nom')),
@@ -78,7 +82,7 @@ function openSettings(tab = 'look') {
   const body = h('div', { class: 'set-body' });
   const tabs = h('div', { class: 'set-tabs' });
   const row = (label, ...kids) => h('div', { class: 'set-row' }, h('div', { class: 'set-l' }, label), ...kids);
-  const opt = (label, on, fn) => btn(null, label, fn, on ? 'on' : '');
+  const opt = (label, on, fn) => btn(null, label, fn, on ? 'on' : '', on ? T('今この設定です', 'いま この せっていです') : T('押すとこの設定にかわります', 'おすと この せっていに かわります'));
   const reopen = t => { closeModal(m); applyTheme(); if (APP.redraw) APP.redraw(); openSettings(t); };
   async function draw() {
     tabs.innerHTML = ''; body.innerHTML = '';
@@ -112,7 +116,7 @@ function openSettings(tab = 'look') {
           btn('down', T('バックアップを書き出す', 'バックアップを かきだす'), () => exportBackup()),
           btn('up', T('バックアップを読みこむ', 'バックアップを よみこむ'), async () => { closeModal(m); await importDialog(); })),
         h('div', { class: 'set-data' }, btn('refresh', T('サンプルを元にもどす', 'サンプルを もとに もどす'), async () => {
-          if (!await okAsk(T('サンプルのセットを元にもどしますか？', 'サンプルの セットを もとに もどしますか？'), T('サンプルをなおしていたら、その変更は消えます', 'サンプルを なおして いたら、その へんこうは きえます'))) return;
+          if (!await okAsk(T('サンプルのセットと問題を元にもどしますか？', 'サンプルの セットと もんだいを もとに もどしますか？'), T('サンプルをなおしていたら、その変更は消えます', 'サンプルを なおして いたら、その へんこうは きえます'))) return;
           await installSamples(true); toast(T('サンプルを元にもどしました', 'サンプルを もとに もどしました')); if (APP.redraw && APP.scr !== 'title') APP.redraw();
         })),
         FS_OK ? h('div', { class: 'set-data' }, btn('expand', T('全画面にする／もどす', 'ぜんがめんに する／もどす'), () => toggleFull())) : null,

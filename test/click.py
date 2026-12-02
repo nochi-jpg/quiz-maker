@@ -63,7 +63,7 @@ async def main():
         n = [0]; allbad = []
         async def shot(name):
             n[0] += 1
-            await pg.wait_for_timeout(300)
+            await pg.wait_for_timeout(650)
             await pg.screenshot(path=str(OUT / f'{n[0]:02d}_{name}.png'))
             bad = await pg.evaluate('__overflow()')
             if bad: print(name, bad[:8]); allbad.append(name)
@@ -76,7 +76,9 @@ async def main():
         async def click(name, nth=0):
             await pg.wait_for_timeout(150); await B(name).nth(nth).click(); await pg.wait_for_timeout(150)
         await shot('title')
-        await click(t('つくる', 'つくる')); await shot('lib')
+        await pg.hover('.m-make'); await pg.wait_for_timeout(700); await shot('title_hover')
+        await pg.locator('.m-make').click(); await shot('lib')
+        await pg.hover('.l-new'); await pg.wait_for_timeout(700); await shot('lib_tip'); await pg.mouse.move(5, 700)
         await pg.locator('.f-item').nth(3).click(); await shot('lib_f2')
         await pg.locator('.f-item').nth(0).click()
         await pg.locator('.l-tag').click(); await shot('tagdlg'); await click(t('やめる', 'やめる'))
@@ -108,7 +110,7 @@ async def main():
         await pg.locator('.set-tabs .btn').nth(2).click(); await shot('settings_data')
         await click(t('とじる', 'とじる'))
         # あそぶ
-        await click(t('もどる', 'もどる')); await click(t('あそぶ', 'あそぶ')); await shot('sets_play')
+        await click(t('もどる', 'もどる')); await pg.locator('.m-play').click(); await shot('sets_play')
         await pg.locator('.card').nth(0).click(); await shot('setup')
         await click(t('みんなで（はやおし）', 'みんなで（はやおし）')); await click(t('4人', '4にん')); await click(t('1問ごと', '1もんごと')); await shot('setup_buzz')
         await click(t('えらぶ', 'えらぶ')); await shot('bgm'); await click(t('やめる', 'やめる'))

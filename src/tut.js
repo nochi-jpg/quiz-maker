@@ -8,7 +8,7 @@ const TUT_CH = [
   { id: 'play', k: 'ひとりで あそぶ', h: 'ひとりで あそぶ', dk: 'サンプルのクイズを遊んで、答えかたとやめかたを覚えよう', dh: 'サンプルの クイズを あそんで、こたえかたと やめかたを おぼえよう',
     start() { gotoTitle(); },
     steps: [
-      { sel: TP + '.tt-btns .btn:nth-child(1)', k: '「あそぶ」を押してみよう', h: '「あそぶ」を おして みよう' },
+      { sel: TP + '.tt-btns .mcard:nth-child(1)', k: '「あそぶ」を押してみよう', h: '「あそぶ」を おして みよう' },
       { sel: TP + '.card:nth-child(1) .card-btns .btn.pri', k: 'サンプルのセットの「あそぶ」を押そう', h: 'サンプルの セットの「あそぶ」を おそう' },
       { sel: () => $$('#scr-setup .su-row')[0], next: 1, k: 'ここで遊びかたをえらぶよ。今回は「ひとりで」', h: 'ここで あそびかたを えらぶよ。こんかいは「ひとりで」' },
       { sel: TP + '.su-go', k: '「スタート」でクイズがはじまるよ', h: '「スタート」で クイズが はじまるよ' },
@@ -21,7 +21,7 @@ const TUT_CH = [
   { id: 'make', k: '問題を作る', h: 'もんだいを つくる', dk: '〇×の問題を作って、ためして、ライブラリにほぞんしよう', dh: 'まるばつの もんだいを つくって、ためして、ライブラリに ほぞん しよう',
     start() { gotoTitle(); },
     steps: [
-      { sel: TP + '.tt-btns .btn:nth-child(2)', k: '「つくる」を押そう', h: '「つくる」を おそう' },
+      { sel: TP + '.tt-btns .mcard:nth-child(2)', k: '「つくる」を押そう', h: '「つくる」を おそう' },
       { sel: TP + '.l-new', k: '「新しい問題」を押そう', h: '「あたらしい もんだい」を おそう' },
       { sel: TP + '.ty-row', next: 1, k: 'ここで問題の形をえらぶよ。8しゅるいあるよ', h: 'ここで もんだいの かたちを えらぶよ。8しゅるい あるよ' },
       { sel: TP + '.ty-b:nth-child(2)', k: '今回は「〇×」にしてみよう', h: 'こんかいは「まるばつ」に して みよう' },
@@ -37,12 +37,9 @@ const TUT_CH = [
       { sel: TP + '.fpanel', next: 1, k: '左のフォルダで、問題をなかま分けできるよ', h: 'ひだりの フォルダで、もんだいを なかまわけ できるよ' }
     ] },
   { id: 'set', k: 'セットを作る', h: 'セットを つくる', dk: '問題をならべてセットにして、友だちとこうかんしよう', dh: 'もんだいを ならべて セットに して、ともだちと こうかん しよう',
-    async start() {
-      for (const q of SAMPLE_SETS[0].qs.slice(0, 3)) { const c = clone(q); c.id = uid(); c.created = c.updated = Date.now() - 1000; await dbPut('q', c); }
-      gotoTitle();
-    },
+    start() { gotoTitle(); },
     steps: [
-      { sel: TP + '.tt-btns .btn:nth-child(2)', k: '「つくる」を押そう', h: '「つくる」を おそう' },
+      { sel: TP + '.tt-btns .mcard:nth-child(2)', k: '「つくる」を押そう', h: '「つくる」を おそう' },
       { sel: TP + '.seg .btn:nth-child(2)', k: '「セット」を押そう。セットは問題をならべたプレイリストだよ', h: '「セット」を おそう。セットは もんだいを ならべた プレイリスト だよ' },
       { sel: TP + '.card-new', k: '「新しいセット」を押そう', h: '「あたらしい セット」を おそう' },
       { sel: TP + '.se-left .inp', next: 1, before() { SE.set.title = T('わたしのクイズ', 'わたしの クイズ'); drawSet(); }, k: 'セットの名前は入れておいたよ', h: 'セットの なまえは いれて おいたよ' },
@@ -58,7 +55,7 @@ const TUT_CH = [
   { id: 'minna', k: 'みんなであそぶ', h: 'みんなで あそぶ', dk: '1台のパソコンで、はやおしクイズをしよう', dh: '1だいの パソコンで、はやおし クイズを しよう',
     start() { PS.n = 4; gotoTitle(); },
     steps: [
-      { sel: TP + '.tt-btns .btn:nth-child(1)', k: '「あそぶ」を押そう', h: '「あそぶ」を おそう' },
+      { sel: TP + '.tt-btns .mcard:nth-child(1)', k: '「あそぶ」を押そう', h: '「あそぶ」を おそう' },
       { sel: TP + '.card:nth-child(1) .card-btns .btn.pri', k: 'サンプルの「あそぶ」を押そう', h: 'サンプルの「あそぶ」を おそう' },
       { sel: () => { const r = $$('#scr-setup .su-row')[0]; return r && r.children[3]; }, k: '「みんなで（はやおし）」をえらぼう', h: '「みんなで（はやおし）」を えらぼう' },
       { sel: () => $$('#scr-setup .su-row')[1], next: 1, k: '人数と名前をきめるよ。1人に1つ、キーがきまっているよ', h: 'にんずうと なまえを きめるよ。1にんに 1つ、キーが きまって いるよ' },
@@ -97,21 +94,23 @@ function gotoTutMenu() {
 async function useDB(name) { if (_db) _db.close(); _db = null; DB_NAME = name; }
 function wipeDB(name) { return new Promise(r => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = () => r(); }); }
 async function startTut(ch) {
-  TUT.snap = { PS: clone(PS) };
+  TUT.snap = { PS: clone(PS), LIB: clone(Object.assign({}, LIB, { pick: null })), SETS: clone(SETS) };
   await useDB('quizmaker-tut'); await wipeDB('quizmaker-tut');
   await installSamples(true);
-  Object.assign(PS, PDEF, { bgm: null }); // 説明の声がきこえるように、BGMはなし
-  TUT.on = true; TUT.ch = ch; TUT.i = 0;
+  Object.assign(PS, PDEF, { bgm: null }); // 説明がわかりやすいように、BGMはなし
+  Object.assign(LIB, { tab: 'q', folder: 'all', fpage: 0, page: 0, kw: '', tags: [], sort: 'new', pick: null }); SETS.page = 0;
+  TUT.on = true; TUT.ch = ch; TUT.i = 0; TUT.prevClick = false;
   buildTutLayer();
   await ch.start();
   runStep();
+  cancelAnimationFrame(TUT.raf); TUT.raf = requestAnimationFrame(tutTick);
 }
 async function endTut(toMenu, cleared) {
-  clearInterval(TUT.timer); TUT.on = false;
+  TUT.on = false; cancelAnimationFrame(TUT.raf);
   const L = $('#tut'); if (L) L.remove();
   if (P) { stopTimer(); P = null; }
   document.onkeydown = null; stopBGM();
-  Object.assign(PS, TUT.snap.PS);
+  Object.assign(PS, TUT.snap.PS); Object.assign(LIB, TUT.snap.LIB); Object.assign(SETS, TUT.snap.SETS);
   if (cleared) { let c = {}; try { c = JSON.parse(localStorage.getItem('qm_tut') || '{}'); } catch (e) {} c[TUT.ch.id] = 1; try { localStorage.setItem('qm_tut', JSON.stringify(c)); } catch (e) {} }
   await useDB('quizmaker'); await wipeDB('quizmaker-tut');
   $$('.modal').forEach(m => m.remove());
@@ -126,53 +125,76 @@ function buildTutLayer() {
     h('div', { class: 'tballoon' },
       h('div', { class: 'tb-head' }, h('span', { class: 'tb-ch' }), h('span', { class: 'tb-n' })),
       h('div', { class: 'tb-msg', 'data-fit': '23,15' }),
-      h('div', { class: 'tb-btns' }, btn('x', T('やめる', 'やめる'), () => endTut(true), 'sm tb-quit'), h('span', { class: 'tb-next-slot' }))));
+      h('div', { class: 'tb-btns' }, btn('x', T('やめる', 'やめる'), () => endTut(true), 'sm tb-quit', T('チュートリアルをやめます', 'チュートリアルを やめます')), h('span', { class: 'tb-next-slot' }))));
   $('#stage').appendChild(L);
 }
-function stageRect(el) {
-  const st = $('#stage').getBoundingClientRect(), s = st.width / 1280, r = el.getBoundingClientRect();
-  return { x: (r.left - st.left) / s, y: (r.top - st.top) / s, w: r.width / s, h: r.height / s };
-}
-function placeTut() {
-  const L = $('#tut'); if (!L || !TUT.on) return;
-  const st = TUT.ch.steps[TUT.i]; if (!st) return;
-  const el = typeof st.sel === 'function' ? st.sel() : $(st.sel);
-  const hole = $('.thole', L), bl = $('.tballoon', L);
-  const set = (c, x, y, w, hh) => Object.assign($(c, L).style, { left: x + 'px', top: y + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, hh) + 'px' });
-  if (!vis(el)) { set('.tb-t', 0, 0, 1280, 720); ['.tb-b', '.tb-l', '.tb-r'].forEach(c => set(c, 0, 0, 0, 0)); hole.style.display = 'none'; bl.style.visibility = 'hidden'; TUT.el = null; return; }
-  TUT.el = el;
-  const p = 6, r = stageRect(el), x = Math.max(0, r.x - p), y = Math.max(0, r.y - p), x2 = Math.min(1280, r.x + r.w + p), y2 = Math.min(720, r.y + r.h + p);
-  set('.tb-t', 0, 0, 1280, y); set('.tb-b', 0, y2, 1280, 720 - y2); set('.tb-l', 0, y, x, y2 - y); set('.tb-r', x2, y, 1280 - x2, y2 - y);
-  hole.style.display = 'block'; set('.thole', x, y, x2 - x, y2 - y);
-  // ふきだし：下にあいていれば下、だめなら上、それもだめなら画面の上か下のあいている方
-  const BW = 600, BH = 188;
-  let by = y2 + 14 + BH <= 712 ? y2 + 14 : y - 14 - BH >= 8 ? y - 14 - BH : (y > 720 - y2 ? 8 : 720 - BH - 8);
-  let bx = clamp((x + x2) / 2 - BW / 2, 8, 1280 - BW - 8);
-  // 上でも下でもなく重なるときは、あなの左右のあいている方へ
-  if (by < y2 && by + BH > y) { if (x >= BW + 24) bx = x - BW - 14; else if (1280 - x2 >= BW + 24) bx = x2 + 14; }
-  Object.assign(bl.style, { left: bx + 'px', top: by + 'px', visibility: 'visible' });
-}
+const resolveEl = st => typeof st.sel === 'function' ? st.sel() : $(st.sel);
+function tutSet(L, c, x, y, w, hh) { Object.assign($(c, L).style, { left: x + 'px', top: y + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, hh) + 'px' }); }
+/* 手順の切りかえ：まず全部暗くして、次の場所が出て止まったら、あなとふきだしを出す */
 function runStep() {
-  clearInterval(TUT.timer);
   const L = $('#tut'), ch = TUT.ch, st = ch.steps[TUT.i];
   if (!st) return tutClear();
-  TUT.clicked = false;
-  if (st.before) st.before();
+  TUT.phase = 'wait'; TUT.stable = 0; TUT.lastR = null; TUT.waitStart = performance.now(); TUT.el = null;
+  TUT.beforeDone = !st.before;
+  tutDark(L);
+}
+function tutDark(L) {
+  tutSet(L, '.tb-t', 0, 0, 1280, 720); ['.tb-b', '.tb-l', '.tb-r'].forEach(c => tutSet(L, c, 0, 0, 0, 0));
+  $('.thole', L).style.display = 'none'; $('.tballoon', L).classList.remove('show');
+}
+function tutShow(L, st) {
+  const ch = TUT.ch;
   $('.tb-ch', L).textContent = T(ch.k, ch.h);
   $('.tb-n', L).textContent = (TUT.i + 1) + ' / ' + ch.steps.length;
   const msg = $('.tb-msg', L); msg.textContent = T(st.k, st.h);
   const slot = $('.tb-next-slot', L); slot.innerHTML = '';
-  if (st.next) slot.appendChild(btn('next', T('次へ', 'つぎへ'), () => nextStep(), 'sm pri tb-next'));
-  else slot.appendChild(h('div', { class: 'tb-hint' }, ic('pointer'), T('光っているところを押そう', 'ひかって いる ところを おそう')));
-  placeTut(); fitText(msg);
-  TUT.timer = setInterval(() => {
-    placeTut();
-    if (!st.next && st.done && st.done()) nextStep();
-  }, 120);
+  if (st.next) slot.appendChild(btn('next', T('次へ', 'つぎへ'), () => tutAdvance(false), 'sm pri tb-next', T('次の説明に進みます', 'つぎの せつめいに すすみます')));
+  else slot.appendChild(h('div', { class: 'tb-hint' }, ic('pointer'), st.keys ? T('キーを押すか、光っているところをクリック', 'キーを おすか、ひかって いる ところを クリック') : T('光っているところをクリックしよう', 'ひかって いる ところを クリック しよう')));
+  $('.thole', L).className = 'thole ' + (st.next ? 'look' : 'press');
+  const bl = $('.tballoon', L); bl.classList.remove('show'); void bl.offsetWidth; bl.classList.add('show');
+  fitText(msg);
 }
-function nextStep() { if (!TUT.on) return; clearInterval(TUT.timer); TUT.i++; setTimeout(runStep, 60); }
+function tutPlace(L, r) {
+  const p = 6, x = Math.max(0, r.x - p), y = Math.max(0, r.y - p), x2 = Math.min(1280, r.x + r.w + p), y2 = Math.min(720, r.y + r.h + p);
+  tutSet(L, '.tb-t', 0, 0, 1280, y); tutSet(L, '.tb-b', 0, y2, 1280, 720 - y2); tutSet(L, '.tb-l', 0, y, x, y2 - y); tutSet(L, '.tb-r', x2, y, 1280 - x2, y2 - y);
+  const hole = $('.thole', L); hole.style.display = 'block'; tutSet(L, '.thole', x, y, x2 - x, y2 - y);
+  const BW = 600, BH = 188, bl = $('.tballoon', L);
+  let by = y2 + 14 + BH <= 712 ? y2 + 14 : y - 14 - BH >= 8 ? y - 14 - BH : (y > 720 - y2 ? 8 : 720 - BH - 8);
+  let bx = clamp((x + x2) / 2 - BW / 2, 8, 1280 - BW - 8);
+  if (by < y2 && by + BH > y) { if (x >= BW + 24) bx = x - BW - 14; else if (1280 - x2 >= BW + 24) bx = x2 + 14; }
+  bl.style.left = bx + 'px'; bl.style.top = by + 'px';
+}
+function tutTick() {
+  if (!TUT.on) return;
+  TUT.raf = requestAnimationFrame(tutTick);
+  const L = $('#tut'), st = TUT.ch.steps[TUT.i]; if (!L || !st) return;
+  if (st.done && st.done()) { tutAdvance(false); return; }
+  const el = resolveEl(st);
+  if (!vis(el)) {
+    if (TUT.phase === 'show') { TUT.phase = 'wait'; TUT.waitStart = performance.now(); tutDark(L); }
+    tutWatch(); return;
+  }
+  const r = stageRect(el), lr = TUT.lastR;
+  TUT.stable = lr && Math.abs(lr.x - r.x) < 0.5 && Math.abs(lr.y - r.y) < 0.5 && Math.abs(lr.w - r.w) < 0.5 && Math.abs(lr.h - r.h) < 0.5 ? TUT.stable + 1 : 0;
+  TUT.lastR = r; TUT.el = el;
+  if (TUT.phase === 'wait') {
+    if (TUT.stable >= 4) {
+      // 準備（文字を自動で入れるなど）は、画面が落ちついてから。そのあと、もう一度落ちつくのを待つ
+      if (!TUT.beforeDone) { TUT.beforeDone = true; TUT.prevClick = false; try { st.before(); } catch (e) { console.error(e); } TUT.stable = 0; TUT.lastR = null; return; }
+      TUT.phase = 'show'; tutPlace(L, r); tutShow(L, st);
+    } else tutWatch();
+    return;
+  }
+  tutPlace(L, r);
+}
+/* 押したのに次の画面が出ないときは、1つ前にもどして、もういちど押してもらう */
+function tutWatch() {
+  if (!TUT.prevClick || performance.now() - TUT.waitStart < 3500 || TUT.i === 0) return;
+  TUT.prevClick = false; TUT.i--; toast(T('もういちど押してみてね', 'もういちど おして みてね')); runStep();
+}
+function tutAdvance(byClick) { if (!TUT.on) return; TUT.prevClick = byClick; TUT.i++; runStep(); }
 function tutClear() {
-  clearInterval(TUT.timer);
+  cancelAnimationFrame(TUT.raf);
   const L = $('#tut'); L.innerHTML = '';
   playSE('S:fanfare');
   L.appendChild(h('div', { class: 'tb tb-all' }));
@@ -181,17 +203,18 @@ function tutClear() {
     h('div', { class: 'dlg-btns' }, btn('list', T('チュートリアルをえらぶ', 'チュートリアルを えらぶ'), () => endTut(true, true), 'pri'), btn('home', T('タイトルへ', 'タイトルへ'), () => endTut(false, true)))));
   fitAll(L);
 }
-/* 光っているところを押したら次へ（ふきだしのボタンはのぞく） */
+/* 光っているところを押したら、すぐ次の手順へ（ふきだしのボタンはのぞく） */
 document.addEventListener('click', e => {
-  if (!TUT.on || !TUT.el) return;
-  const st = TUT.ch.steps[TUT.i]; if (!st || st.next || st.done || TUT.clicked) return;
+  if (!TUT.on || TUT.phase !== 'show' || !TUT.el) return;
+  const st = TUT.ch.steps[TUT.i]; if (!st || st.next || st.done) return;
   if (e.target.closest && e.target.closest('#tut')) return;
-  if (TUT.el.contains(e.target)) { TUT.clicked = true; clearInterval(TUT.timer); setTimeout(nextStep, 380); }
+  if (TUT.el.contains(e.target)) tutAdvance(true);
 }, true);
-/* キーは、そのステップでつかうものだけ通す */
+/* キーは、その手順で使うものだけ通す（日本語入力がオンでも効くように e.code も見る） */
 window.addEventListener('keydown', e => {
   if (!TUT.on) return;
   const st = TUT.ch.steps[TUT.i];
-  if (st && st.keys && st.keys.includes(e.key.toLowerCase())) return;
+  const k = (e.key || '').toLowerCase(), c = (e.code || '').toLowerCase().replace('key', '');
+  if (st && st.keys && TUT.phase === 'show' && (st.keys.includes(k) || st.keys.includes(c))) return;
   e.stopPropagation(); e.preventDefault();
 }, true);

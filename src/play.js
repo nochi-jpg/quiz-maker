@@ -89,7 +89,7 @@ function showQ() {
     h('div', { class: 'p-pl' }, P.mode === 'solo' ? h('div', { class: 'pill' }, T('正解 ', 'せいかい ') + P.players[0].score)
       : P.players.map((pl, i) => h('button', { class: 'pchip' + (P.mode === 'turn' && i === P.cur ? ' now' : ''), style: `--pc:${pl.col}`, 'data-i': i, onclick: () => buzz(i) },
         P.mode === 'buzz' ? h('span', { class: 'pk' }, pl.key) : null, h('span', { class: 'pn' }, pl.name), h('span', { class: 'ps' }, pl.score)))));
-  s.append(btn('x', P.preview ? T('もどる', 'もどる') : T('やめる', 'やめる'), () => quitPlay(), 'tl'), head, h('div', { class: 'tbar' }, h('div', { class: 'tbar-in' })));
+  s.append(btn('x', P.preview ? T('もどる', 'もどる') : T('やめる', 'やめる'), () => quitPlay(), 'tl', P.preview ? T('問題を作る画面にもどります', 'もんだいを つくる がめんに もどります') : T('ゲームをやめます（たしかめる画面が出ます。Escキーでも）', 'ゲームを やめます（たしかめる がめんが でます。Escキーでも）')), head, h('div', { class: 'tbar' }, h('div', { class: 'tbar-in' })));
   // 問題と答え
   const L = qLayout(q);
   const qbox = h('div', { class: 'qbox', style: L.q, 'data-fit': L.fit }, q.type === 'blank' && !q.q.trim() ? T('【 】に入ることばをえらぼう', '【 】に はいる ことばを えらぼう') : q.q);
@@ -104,7 +104,7 @@ function showQ() {
   showScreen('play'); playSE('S:q_deru');
   document.onkeydown = e => {
     if (e.key === 'Escape') { quitPlay(); return; }
-    if (P && P.mode === 'buzz' && !P.done && !e.isComposing) { const k = PKEY.indexOf(e.key.toUpperCase()); if (k >= 0 && k < P.players.length && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); buzz(k); } }
+    if (P && P.mode === 'buzz' && !P.done) { const k = PKEY.indexOf((e.code || '').replace('Key', '') || e.key.toUpperCase()), k2 = k >= 0 ? k : PKEY.indexOf(e.key.toUpperCase()); if (k2 >= 0 && k2 < P.players.length && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); buzz(k2); } }
   };
   // 時間
   stopTimer();
@@ -115,7 +115,7 @@ function showQ() {
     if (P.allEnd) { const la = (P.allEnd - Date.now()) / 1000; if (left == null || la < left) { left = la; total = P.tAll; } }
     if (left == null) return;
     const tn = $('.p-tn', s); if (tn) tn.textContent = fmtTime(Math.ceil(left));
-    const bi = $('.tbar-in', s); if (bi) bi.style.width = clamp(left / total * 100, 0, 100) + '%';
+    const bi = $('.tbar-in', s); if (bi) { bi.style.width = clamp(left / total * 100, 0, 100) + '%'; bi.classList.toggle('warn', left / total < 0.25); }
     if (left <= 0) { stopTimer(); timeUp(); }
   };
   tick(); P.timer = setInterval(tick, 200);
@@ -160,12 +160,14 @@ function answer(ok, timeout) {
 }
 function reveal(ok, label) {
   stopTimer();
+  // 画面全体を一瞬 緑（正解）／赤（まちがい）に光らせる
+  const fl = h('div', { class: 'flash ' + (ok ? 'ok' : 'ng') }); $('#scr-play').appendChild(fl); setTimeout(() => fl.remove(), 700);
   playSE(ok ? 'S:q_pinpon' : 'S:q_bubu');
   if (P.q.type === 'spot') { const qb = $('.qbox', $('#scr-play')); if (qb) qb.style.visibility = 'hidden'; Object.assign(P.area.style, { top: '84px', height: '392px' }); }
   if (P.w && P.w.reveal) P.w.reveal();
   P.area.classList.remove('lock'); P.foot.classList.remove('lock'); P.area.classList.add('shown'); P.foot.innerHTML = '';
   $$('.pchip', $('#scr-play')).forEach(c => { c.querySelector('.ps').textContent = P.players[+c.dataset.i].score; });
-  const sp = $('.ph .pill:last-child', $('#scr-play')); if (P.mode === 'solo' && sp) sp.textContent = T('正解 ', 'せいかい ') + P.players[0].score;
+  const sp = $('.ph .pill:last-child', $('#scr-play')); if (P.mode === 'solo' && sp) { sp.textContent = T('正解 ', 'せいかい ') + P.players[0].score; if (ok) { sp.classList.remove('bump'); void sp.offsetWidth; sp.classList.add('bump'); } }
   const q = P.q, last = P.i >= P.qs.length - 1 || P.lastAll || (P.allEnd && Date.now() >= P.allEnd);
   const go = () => {
     document.onkeydown = null;
@@ -179,7 +181,8 @@ function reveal(ok, label) {
       h('div', { class: 'fb-l', 'data-fit': '34,20' }, label),
       h('div', { class: 'fb-a', 'data-fit': '22,13' }, T('答え：', 'こたえ：') + answerText(q)),
       h('div', { class: 'fb-e', 'data-fit': '20,12' }, q.expl || '')),
-    btn(P.preview ? 'back' : last ? 'trophy' : 'next', P.preview ? T('もどる', 'もどる') : last ? T('結果を見る', 'けっかを みる') : T('次へ', 'つぎへ'), go, 'pri fb-b'));
+    btn(P.preview ? 'back' : last ? 'trophy' : 'next', P.preview ? T('もどる', 'もどる') : last ? T('結果を見る', 'けっかを みる') : T('次へ', 'つぎへ'), go, 'pri fb-b',
+      P.preview ? T('問題を作る画面にもどります', 'もんだいを つくる がめんに もどります') : last ? T('点数とランキングを見ます（Enterキーでも）', 'てんすうと ランキングを みます（Enterキーでも）') : T('次の問題に進みます（Enterキーでも）', 'つぎの もんだいに すすみます（Enterキーでも）')));
   $('#scr-play').appendChild(panel);
   fitAll(panel);
   setTimeout(() => { document.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); go(); } if (e.key === 'Escape') quitPlay(); }; }, 300);

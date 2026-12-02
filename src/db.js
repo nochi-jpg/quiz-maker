@@ -1,5 +1,5 @@
 /* ===== 設定・ことば・保存 ===== */
-const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.3';
+const APP_ID = 'quiz-maker', FILE_VER = 1, APP_VER = 'ver0.4';
 /* 設定（端末ごと） */
 const SET_DEF = { kana: true, kb: 'romaji', color: 0, uifs: 2, bgm: 1, se: 1, first: true };
 const SET_OPT = {
@@ -194,6 +194,17 @@ async function installSamples(force) {
     await dbPut('sets', s); delete del[smp.id];
   }
   await dbPut('meta', del, 'sampleDel');
+  // ライブラリにもサンプル問題を入れる（「サンプル」フォルダ）。版ごとに1回だけ（消したものは版が上がるまで入れない）
+  const ver = SAMPLE_SETS[0].sver, libv = (await dbGet('meta', 'sampleLibVer')) || 0;
+  if (force || libv < ver) {
+    await dbPut('folders', { id: 'f-sample', name: T('サンプル', 'サンプル'), created: 0 });
+    let k = 0;
+    for (const smp of SAMPLE_SETS) for (const q of smp.qs) {
+      const c = clone(q); c.id = 'lib-' + q.id; c.folder = 'f-sample'; c.created = c.updated = Date.now() - 200000 - k++ * 10;
+      await dbPut('q', c); await addTags(c.tags || []);
+    }
+    await dbPut('meta', ver, 'sampleLibVer');
+  }
 }
 async function markSampleDeleted(set) {
   if (!set.sample) return;

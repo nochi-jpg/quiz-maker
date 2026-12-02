@@ -42,12 +42,12 @@ function fmtTime(sec) {
   return m ? `${m}${T('分', 'ふん')}${s}${T('秒', 'びょう')}` : `${s}${T('秒', 'びょう')}`;
 }
 /* ボタン（アイコン＋文字） */
-function btn(icon, label, onclick, cls = '') {
-  return h('button', { class: 'btn ' + cls, onclick: e => { playSE('S:pon'); onclick && onclick(e); } }, icon ? ic(icon) : null, label ? h('span', null, label) : null);
+function btn(icon, label, onclick, cls = '', tip) {
+  return h('button', { class: 'btn ' + cls, 'data-tip': tip || tipFor(label), onclick: e => { hideTip(); playSE('S:pon'); onclick && onclick(e); } }, icon ? ic(icon) : null, label ? h('span', null, label) : null);
 }
 /* 今は使えないボタン（押すと理由を出す） */
 function btnOff(icon, label, reason, cls = '') {
-  return h('button', { class: 'btn off ' + cls, onclick: e => { e.stopPropagation(); toast(reason); } },
+  return h('button', { class: 'btn off ' + cls, 'data-tip': T('今は使えません：', 'いまは つかえません：') + reason, onclick: e => { e.stopPropagation(); hideTip(); toast(reason); } },
     icon ? ic(icon) : null, label ? h('span', null, label) : null);
 }
 /* トースト */
@@ -136,4 +136,31 @@ function normNum(s) {
   s = (s || '').normalize('NFKC').replace(/[\s,]/g, '').replace(/[−ー―]/g, '-');
   if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return String(Number(s));
   return s;
+}
+/* ステージの中の座標（拡大縮小をもどす） */
+function stageRect(el) {
+  const st = $('#stage').getBoundingClientRect(), sc = st.width / 1280, r = el.getBoundingClientRect();
+  return { x: (r.left - st.left) / sc, y: (r.top - st.top) / sc, w: r.width / sc, h: r.height / sc };
+}
+/* ===== ヒント：カーソルを合わせると、押したら何が起こるかを出す ===== */
+const TIP = { el: null, t: 0 };
+function hideTip() { clearTimeout(TIP.t); TIP.el = null; const b = $('#tip'); if (b) b.classList.remove('show'); }
+function showTip(el) {
+  const b = $('#tip'); if (!b || !el.isConnected) return;
+  b.textContent = el.dataset.tip; b.classList.add('show');
+  const r = stageRect(el), w = b.offsetWidth, hh = b.offsetHeight;
+  let y = r.y + r.h + 10; if (y + hh > 712) y = r.y - hh - 10; if (y < 8) y = 8;
+  const x = clamp(r.x + r.w / 2 - w / 2, 8, 1272 - w);
+  b.style.left = x + 'px'; b.style.top = y + 'px';
+}
+if (!matchMedia('(pointer:coarse)').matches) {
+  document.addEventListener('pointerover', e => {
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if (el === TIP.el) return;
+    hideTip();
+    if (!el || !el.dataset.tip || (typeof TUT !== 'undefined' && TUT.on)) return;
+    TIP.el = el; TIP.t = setTimeout(() => { if (TIP.el === el) showTip(el); }, 420);
+  });
+  document.addEventListener('pointerdown', hideTip, true);
+  document.addEventListener('keydown', hideTip, true);
 }

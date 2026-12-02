@@ -31,7 +31,7 @@ function drawEditor() {
   const q = E.q, s = $('#scr-edit'); s.innerHTML = '';
   topBar(s, E.isNew ? T('問題を作る', 'もんだいを つくる') : T('問題をなおす', 'もんだいを なおす'), () => edBack());
   // 形式
-  s.appendChild(h('div', { class: 'ty-row' }, TYPES.map(t => h('button', { class: 'ty-b' + (q.type === t.id ? ' on' : ''), onclick: () => { playSE('S:pon'); q.type = t.id; drawEditor(); } },
+  s.appendChild(h('div', { class: 'ty-row' }, TYPES.map(t => h('button', { class: 'ty-b' + (q.type === t.id ? ' on' : ''), 'data-tip': T(t.k, t.h) + '：' + typeDesc(t.id), onclick: () => { playSE('S:pon'); q.type = t.id; drawEditor(); } },
     ic(t.icon), h('span', { 'data-fit': '17,11' }, T(t.k, t.h))))));
   // 左：問題文・画像・かいせつ・タグ・フォルダ
   const L = h('div', { class: 'panel ed-l' });
@@ -54,7 +54,7 @@ function drawEditor() {
     btn('move', T('フォルダをかえる', 'フォルダを かえる'), async () => { const f = await pickFolder(T('どのフォルダに入れますか？', 'どの フォルダに いれますか？')); if (f !== null) { q.folder = f; drawEditor(); } }, 'sm')));
   folders().then(fs => { const el = $('.ed-fn', L); if (el) el.textContent = folderName(fs, q.folder || 'none'); });
   // 右：答えのつくりかた
-  const R = h('div', { class: 'panel ed-r' }, h('div', { class: 'p-h' }, ic(TYPE_MAP[q.type].icon), T('答えのつくりかた', 'こたえの つくりかた') + '：' + typeName(q.type)));
+  const R = h('div', { class: 'panel ed-r' }, h('div', { class: 'p-h' }, ic(TYPE_MAP[q.type].icon), h('span', { class: 'ph-t' }, typeName(q.type)), h('span', { class: 'ph-d', 'data-fit': '16,12' }, T('あそぶ人は：', 'あそぶ ひとは：') + typeDesc(q.type))));
   (ED_TYPE[q.type])(R, q);
   s.append(L, R);
   s.appendChild(h('div', { class: 'ed-foot' },
@@ -75,14 +75,14 @@ const ED_TYPE = {
       [2, 3, 4].map(n => btn(null, String(n), () => { q.nChoice = n; if (q.ans >= n) q.ans = 0; drawEditor(); }, 'sm ed-n' + (q.nChoice === n ? ' on' : '')))),
     h('div', { class: 'hint' }, T('正解の選択肢の左の丸を押してください', 'せいかいの せんたくしの ひだりの まるを おしてください')));
     for (let i = 0; i < q.nChoice; i++) R.appendChild(h('div', { class: 'ed-line' },
-      h('button', { class: 'ed-ok' + (q.ans === i ? ' on' : ''), onclick: () => { playSE('S:pon'); q.ans = i; drawEditor(); } }, ic(q.ans === i ? 'maru' : 'maru'), h('span', null, q.ans === i ? T('正解', 'せいかい') : '')),
+      h('button', { class: 'ed-ok' + (q.ans === i ? ' on' : ''), 'data-tip': T('この選択肢を正解にします', 'この せんたくしを せいかいに します'), onclick: () => { playSE('S:pon'); q.ans = i; drawEditor(); } }, ic(q.ans === i ? 'maru' : 'maru'), h('span', null, q.ans === i ? T('正解', 'せいかい') : '')),
       field(q.choices[i], v => q.choices[i] = v, { cls: 'sm', max: 30, label: T('選択肢', 'せんたくし') + (i + 1) })));
   },
   ox(R, q) {
     R.append(h('div', { class: 'p-cap' }, T('正解はどっち？', 'せいかいは どっち？')),
       h('div', { class: 'ed-ox' },
-        h('button', { class: 'oxb' + (q.ox ? ' on' : ''), onclick: () => { playSE('S:pon'); q.ox = true; drawEditor(); } }, ic('maru', 90)),
-        h('button', { class: 'oxb' + (!q.ox ? ' on' : ''), onclick: () => { playSE('S:pon'); q.ox = false; drawEditor(); } }, ic('batsu', 90))));
+        h('button', { class: 'oxb' + (q.ox ? ' on' : ''), 'data-tip': T('〇を正解にします', 'まるを せいかいに します'), onclick: () => { playSE('S:pon'); q.ox = true; drawEditor(); } }, ic('maru', 90)),
+        h('button', { class: 'oxb' + (!q.ox ? ' on' : ''), 'data-tip': T('×を正解にします', 'ばつを せいかいに します'), onclick: () => { playSE('S:pon'); q.ox = false; drawEditor(); } }, ic('batsu', 90))));
   },
   word(R, q) {
     R.append(h('div', { class: 'hint' }, T('正解を書きます。べつの書き方（ひらがな・漢字など）も5つまで入れられます。', 'せいかいを かきます。べつの かきかた（ひらがな・かんじ など）も 5つまで いれられます。')));

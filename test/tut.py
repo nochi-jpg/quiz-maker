@@ -16,7 +16,7 @@ async def main():
         before = await pg.evaluate("dbAll('sets').then(a=>a.length)")
         n = [0]
         async def shot(name):
-            n[0] += 1; await pg.wait_for_timeout(250)
+            n[0] += 1; await pg.wait_for_timeout(350)
             await pg.screenshot(path=str(OUT / f'{n[0]:02d}_{name}.png'))
             bad = await pg.evaluate('__overflow()')
             bad = [x for x in bad if not any(k in x for k in ('tb-', 'tballoon', 'チュートリアルを え', 'タイトルへ'))]
@@ -31,7 +31,7 @@ async def main():
             await pg.locator('#scr-tut .card').nth(ci).click(); await pg.wait_for_timeout(500)
             steps = await pg.evaluate(f'TUT_CH[{ci}].steps.length')
             for si in range(steps):
-                await pg.wait_for_timeout(400)
+                await pg.wait_for_selector('.tballoon.show', timeout=5000); await pg.wait_for_timeout(250)
                 await shot(f'c{ci}_s{si}')
                 st = await pg.evaluate(f"(()=>{{const s=TUT_CH[{ci}].steps[{si}];return {{next:!!s.next, keys:s.keys||null}}}})()")
                 if st['next']: await pg.locator('.tb-next').click()
@@ -39,7 +39,7 @@ async def main():
                 else:
                     r = await pg.locator('.thole').bounding_box()
                     await pg.mouse.click(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
-                await pg.wait_for_timeout(500)
+                await pg.wait_for_timeout(120)
                 cur = await pg.evaluate('TUT.i')
                 if cur != si + 1 and not await pg.locator('.tclear').count(): print('STUCK', ci, si, cur)
             await pg.wait_for_timeout(500); await shot(f'c{ci}_clear')

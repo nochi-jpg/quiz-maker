@@ -38,7 +38,7 @@ async function gotoLib(opts) {
   const items = [{ id: 'all' }, { id: 'none' }, ...fs], per = 7, fpages = Math.max(1, Math.ceil(items.length / per));
   LIB.fpage = clamp(LIB.fpage, 0, fpages - 1);
   const fl = h('div', { class: 'f-list' });
-  items.slice(LIB.fpage * per, LIB.fpage * per + per).forEach(f => fl.appendChild(h('button', { class: 'f-item' + (LIB.folder === f.id ? ' on' : ''), onclick: () => { playSE('S:pon'); LIB.folder = f.id; LIB.page = 0; gotoLib(); } },
+  items.slice(LIB.fpage * per, LIB.fpage * per + per).forEach(f => fl.appendChild(h('button', { class: 'f-item' + (LIB.folder === f.id ? ' on' : ''), 'data-tip': T('このフォルダの問題を見ます', 'この フォルダの もんだいを みます'), onclick: () => { playSE('S:pon'); LIB.folder = f.id; LIB.page = 0; gotoLib(); } },
     ic(f.id === 'all' ? 'box' : 'folder'), h('span', { 'data-fit': '18,12' }, folderName(fs, f.id)))));
   const userF = fs.find(f => f.id === LIB.folder);
   s.appendChild(h('div', { class: 'fpanel' },
@@ -100,7 +100,7 @@ async function gotoLib(opts) {
 /* 問題カード */
 function qCard(q, fs, redraw) {
   const pick = LIB.pick, on = pick && pick.sel.has(q.id);
-  const card = h('div', { class: 'qcard' + (on ? ' sel' : ''), onclick: () => {
+  const card = h('div', { class: 'qcard' + (on ? ' sel' : ''), 'data-tip': pick ? T('クリックでえらぶ／やめる', 'クリックで えらぶ／やめる') : T('クリックでこの問題をなおします', 'クリックで この もんだいを なおします'), onclick: () => {
     playSE('S:pon');
     if (pick) { pick.sel.has(q.id) ? pick.sel.delete(q.id) : pick.sel.add(q.id); redraw(); return; }
     openEditor(q, { onDone: () => gotoLib() });
@@ -177,8 +177,8 @@ async function gotoSets(mode, page) {
   const per = 6, pages = Math.max(1, Math.ceil(items.length / per)); SETS.page = clamp(SETS.page, 0, pages - 1);
   const grid = h('div', { class: 'cards' });
   items.slice(SETS.page * per, SETS.page * per + per).forEach(st => {
-    if (st === 'new') { grid.appendChild(h('button', { class: 'card card-new', onclick: async () => { playSE('S:pon'); const n = newSet(); n.author = (await dbGet('meta', 'author')) || ''; openSet(n, true); } }, ic('plus', 56), h('div', null, T('新しいセット', 'あたらしい セット')))); return; }
-    grid.appendChild(h('div', { class: 'card', onclick: () => { playSE('S:pon'); mode === 'make' ? openSet(st) : playSetup(st); } },
+    if (st === 'new') { grid.appendChild(h('button', { class: 'card card-new', 'data-tip': T('新しいセットを作ります', 'あたらしい セットを つくります'), onclick: async () => { playSE('S:pon'); const n = newSet(); n.author = (await dbGet('meta', 'author')) || ''; openSet(n, true); } }, ic('plus', 56), h('div', null, T('新しいセット', 'あたらしい セット')))); return; }
+    grid.appendChild(h('div', { class: 'card', 'data-tip': mode === 'make' ? T('クリックでセットをなおします', 'クリックで セットを なおします') : T('クリックでこのセットの遊びかたをきめます', 'クリックで この セットの あそびかたを きめます'), onclick: () => { playSE('S:pon'); mode === 'make' ? openSet(st) : playSetup(st); } },
       h('div', { class: 'card-t', 'data-fit': '25,16' }, st.title || T('むだい', 'むだい')),
       h('div', { class: 'card-a' }, T('作：', 'さく：') + (st.author || T('（なし）', '（なし）'))),
       h('div', { class: 'tags' }, st.sample ? h('span', { class: 'tag smp' }, T('サンプル', 'サンプル')) : st.recv ? h('span', { class: 'tag recv' }, T('もらった', 'もらった')) : null,
