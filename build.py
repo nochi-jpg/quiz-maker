@@ -11,4 +11,6 @@ css = re.sub(r'font-size:(\d+)px', r'font-size:calc(\1px*var(--uis,1))', css)
 js = 'const SAMPLE_SETS=' + json.dumps(samples.sets(), ensure_ascii=False) + ';\n' + '\n'.join((src / f).read_text(encoding='utf-8') for f in order)
 html = (src / 'index.html').read_text(encoding='utf-8').replace('/*CSS*/', css).replace('/*JS*/', js)
 (root / 'quiz-maker.html').write_text(html, encoding='utf-8')
+# GitHub Pages 用（https://nochi-jpg.github.io/quiz-maker/ で開く）
+(root / 'index.html').write_text(html, encoding='utf-8')
 print('built', len(html.encode('utf-8')), 'bytes')
